@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1301<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
+**<!--n-->1500<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
 
 [Lire en français](README.fr.md)
 
@@ -10,7 +10,7 @@
 - Turn it, zoom, pause, slow it down, scrub through the movement, highlight one muscle.
 - Names and cues in **English and French**, muscles, equipment and a thumbnail for every exercise.
 - Everything is made here: the body is computed from code, the movements are small text objects. No scan, no motion capture, no text, picture or animation taken from another exercise database.
-- Small: about <!--mb-->14<!--/mb--> MB in all, of which about 3 MB for the player and the mannequin. No server, no account, no key.
+- Small: about <!--mb-->16<!--/mb--> MB in all, of which about 3 MB for the player and the mannequin. No server, no account, no key.
 
 ## Try it
 
@@ -59,26 +59,26 @@ It needs a browser with WebGL 2 and JavaScript modules.
 <!--table-->
 | Area | Exercises |
 |---|---|
-| Arms | 194 |
+| Arms | 264 |
+| Legs | 192 |
 | Back | 190 |
-| Abs and core | 175 |
+| Abs and core | 177 |
 | Shoulders | 161 |
-| Chest | 145 |
-| Legs | 134 |
-| Stretches | 79 |
-| Full body | 55 |
-| Cardio | 51 |
-| Forearms | 28 |
-| Calves | 28 |
-| Glutes | 22 |
-| Warm-up, upper body | 18 |
-| Warm-up, lower body | 18 |
+| Chest | 153 |
+| Stretches | 105 |
+| Full body | 61 |
+| Cardio | 52 |
+| Calves | 42 |
+| Forearms | 35 |
+| Glutes | 24 |
+| Warm-up, lower body | 22 |
+| Warm-up, upper body | 19 |
 | Neck | 3 |
 <!--/table-->
 
 ![A few exercises](docs/preview.webp)
 
-**Work in progress**: exercises are still being added. Not covered: swimming, chains, most strongman events. Every movement goes through automatic checks (reach, floor, equipment, balance, wrists, forearms). They are then reviewed by eye, which is not finished for the newest ones, and never by a physiotherapist: **this shows how a movement goes, it is not medical or coaching advice.** If one looks wrong, open an issue with its id.
+Not covered yet: swimming, chains, most strongman events. Tell me in an issue if one is missing or looks wrong. Every movement goes through automatic checks (reach, floor, equipment, balance, wrists, forearms). They were then looked at one by one on still pictures, but never by a physiotherapist: **this shows how a movement goes, it is not medical or coaching advice.** If one looks wrong, open an issue with its id.
 
 ## Add or fix an exercise
 

@@ -348,6 +348,7 @@ const movements: Exercise[] = [
   preacher(["dumbbell-preacher-curl","Curl au pupitre à deux haltères","Two-arm dumbbell preacher curl"],"dumbbell"),
   preacher(["dumbbell-one-arm-preacher-curl","Curl au pupitre unilatéral","One-arm dumbbell preacher curl"],"dumbbell",0,true),
   preacher(["dumbbell-hammer-preacher-curl","Curl marteau au pupitre","Dumbbell hammer preacher curl"],"dumbbell",90,true),
+  preacher(["dumbbell-double-hammer-preacher-curl","Curl marteau au pupitre à deux haltères","Two-arm dumbbell hammer preacher curl"],"dumbbell",90),
   preacher(["cable-preacher-curl","Curl au pupitre à la poulie","Cable preacher curl"],"cable"),
   preacher(["machine-preacher-curl","Curl au pupitre guidé","Machine preacher curl","Machine bicep curl"],"machine"),
   preacher(["machine-triceps-extension","Extension triceps à la machine","Machine triceps extension"],"machine",180,false,true),

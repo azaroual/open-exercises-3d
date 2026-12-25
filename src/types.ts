@@ -38,7 +38,7 @@ export type Prop =
   | { type: "barbell"; at?: "hands" | "back" | "front" | "hips" | V3; plates?: "big" | "small" | "none"; ez?: boolean; length?: number; side?: "l" | "r"; camber?: number } // side = held in one hand; camber = how far the middle drops (m)
   | { type: "dumbbells"; side?: "l" | "r" }                          // one in each hand (or one side)
   | { type: "dumbbell"; hold: "goblet" | "between" }                 // one dumbbell held with both hands: against the chest / hanging from the hands
-  | { type: "kettlebell"; side?: "l" | "r" | "both" | "pass"; hold?: "hang" | "rack"; towel?: number }  // one per side, or a single one held with both hands
+  | { type: "kettlebell"; side?: "l" | "r" | "both" | "pass"; hold?: "hang" | "rack" | "up"; towel?: number }  // one per side, or a single one held with both hands; hold up = always in line with the forearm (upside down when the forearm is vertical)
   | { type: "plate" } | { type: "medball"; r?: number } | { type: "trapbar" } | { type: "ropes"; to: V3 } | { type: "wheel" } | { type: "stick"; length?: number }
   | { type: "cable"; from: V3; grip: "bar" | "rope" | "handle" | "ankle" | "v"; side?: "l" | "r"; width?: number } // from = pulley, x mirrored for handles
   | { type: "band"; from: V3 | "feet"; side?: "l" | "r"; to?: "hands" | "ankles" }

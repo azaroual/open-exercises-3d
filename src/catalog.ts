@@ -19,6 +19,7 @@ import * as moreArms from "./exercises/more-arms.ts";
 import * as moreLegs from "./exercises/more-legs.ts";
 import * as moreCore from "./exercises/more-core.ts";
 import * as special from "./exercises/special.ts";
+import * as rare from "./exercises/rare.ts";
 import * as warmup from "./exercises/warmup.ts";
-export const EXERCISES: Exercise[] = [models, chest, shoulders, back, arms, legs, calves, core, cardio, stretch, power, extra, moreChest, moreShoulders, moreBack, moreArms, moreLegs, moreCore, special, warmup].flatMap(m => Object.values(m).flat() as Exercise[]);
+export const EXERCISES: Exercise[] = [models, chest, shoulders, back, arms, legs, calves, core, cardio, stretch, power, extra, moreChest, moreShoulders, moreBack, moreArms, moreLegs, moreCore, special, rare, warmup].flatMap(m => Object.values(m).flat() as Exercise[]);
 export const byId = (id: string) => EXERCISES.find(e => e.id === id);

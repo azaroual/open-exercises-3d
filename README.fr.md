@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1301<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
+**<!--n-->1500<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
 
 [Read in English](README.md)
 
@@ -10,7 +10,7 @@
 - On tourne, on zoome, on met en pause, on ralentit, on avance dans le mouvement, on isole un muscle.
 - Noms et consignes en **français et en anglais**, muscles, matériel et une image par exercice.
 - Tout est fait ici : le corps est calculé par du code, les mouvements sont de petits objets texte. Aucun scan, aucune capture de mouvement, aucun texte, image ou animation repris d'une autre base d'exercices.
-- Léger : environ <!--mb-->14<!--/mb--> Mo en tout, dont 3 Mo pour le lecteur et le mannequin. Ni serveur, ni compte, ni clé.
+- Léger : environ <!--mb-->16<!--/mb--> Mo en tout, dont 3 Mo pour le lecteur et le mannequin. Ni serveur, ni compte, ni clé.
 
 ## Essayer
 
@@ -37,26 +37,26 @@ Pour tout piloter soi-même (pause, ralenti, angle, muscle), voir l'exemple de c
 <!--table-->
 | Zone | Exercices |
 |---|---|
-| Bras | 194 |
+| Bras | 264 |
+| Jambes | 192 |
 | Dos | 190 |
-| Abdos et gainage | 175 |
+| Abdos et gainage | 177 |
 | Épaules | 161 |
-| Pectoraux | 145 |
-| Jambes | 134 |
-| Étirements | 79 |
-| Corps entier | 55 |
-| Cardio | 51 |
-| Avant-bras | 28 |
-| Mollets | 28 |
-| Fessiers | 22 |
-| Échauffement, haut du corps | 18 |
-| Échauffement, bas du corps | 18 |
+| Pectoraux | 153 |
+| Étirements | 105 |
+| Corps entier | 61 |
+| Cardio | 52 |
+| Mollets | 42 |
+| Avant-bras | 35 |
+| Fessiers | 24 |
+| Échauffement, bas du corps | 22 |
+| Échauffement, haut du corps | 19 |
 | Cou | 3 |
 <!--/table-->
 
 ![Quelques exercices](docs/preview.webp)
 
-**En cours de construction** : des exercices sont encore ajoutés. Pas couvert : natation, chaînes, la plupart des épreuves « strongman ». Chaque mouvement passe des contrôles automatiques (portée, sol, matériel, équilibre, poignets, avant-bras). Une relecture à l'œil suit, pas encore finie pour les plus récents, et aucun kinésithérapeute ne les a validés : **la bibliothèque montre comment se fait un mouvement, ce n'est pas un avis médical ni un coaching.** Si un exercice semble faux, ouvre un ticket avec son identifiant.
+Pas encore couvert : natation, chaînes, la plupart des épreuves « strongman ». S'il en manque un, ouvre une « issue ». Chaque mouvement passe des contrôles automatiques (portée, sol, matériel, équilibre, poignets, avant-bras). Ils ont ensuite été regardés un par un sur images fixes, mais aucun kinésithérapeute ne les a validés : **la bibliothèque montre comment se fait un mouvement, ce n'est pas un avis médical ni un coaching.** Si un exercice semble faux, ouvre un ticket avec son identifiant.
 
 ## Ajouter ou corriger un exercice
 
