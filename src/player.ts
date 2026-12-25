@@ -2,15 +2,16 @@
 import * as THREE from "three";
 import { Body, clamp, lerp, type Look, LOOK, RAD, vec } from "./body.ts";
 import { complete, equip } from "./machines.ts";
-import { type Live, loadOf } from "./props.ts";
-import { poseAt, seconds } from "./timing.ts";
+import { follow } from "./track.ts";
+import type { Live } from "./props.ts";
+import { seconds } from "./timing.ts";
 import type { Exercise, Muscle } from "./types.ts";
 const smooth = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); };
 /** Where to look from to see a muscle on a standing body (degrees). */
 const FACE: Partial<Record<Muscle, number>> = { chest: 15, abs: 10, "front-delts": 35, "side-delts": 80, "rear-delts": 150, biceps: 30, triceps: 140, forearms: 40, obliques: 55, traps: 170, "upper-back": 165, lats: 150, "lower-back": 180, glutes: 155, quads: 30, adductors: 10, hamstrings: 150, calves: 155, shins: 30, abductors: 100 };
 
 export class Stage {
-  r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(24, 1, .1, 40); lights = new THREE.Group(); floor: THREE.Mesh; body: Body; live: Live[] = []; mate?: Body; ex?: Exercise; holder = new THREE.Group();
+  r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(24, 1, .1, 40); lights = new THREE.Group(); floor: THREE.Mesh; body: Body; live: Live[] = []; mate?: Body; ex?: Exercise; private moves?: ReturnType<typeof follow>; holder = new THREE.Group();
   az = .62; el = .1; zoom = 1; target = vec(0, .9, 0); h = 2.02; w = 1.62;
   constructor(public canvas: HTMLCanvasElement, private data: ArrayBuffer, private more: ArrayBuffer, opt: { look?: Look; floor?: number; ratio?: number; keep?: boolean } = {}) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: !!opt.keep }); r.setPixelRatio(opt.ratio ?? Math.min(devicePixelRatio, 2.5)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping;
@@ -25,7 +26,7 @@ export class Stage {
   }
   /** Shows an exercise: equipment, colours, framing. */
   load(ex: Exercise) {
-    this.ex = ex; this.holder.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.holder.clear(); this.live = equip(ex); this.live.forEach(l => this.holder.add(l.group)); this.body.paint(ex.main, ex.help);
+    this.ex = ex; this.moves = follow(this.body.rig, ex); this.holder.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); this.holder.clear(); this.live = equip(ex); this.live.forEach(l => this.holder.add(l.group)); this.body.paint(ex.main, ex.help);
     // frame everything the body goes through, and what it rests on or pushes
     const lo = vec(9, 9, 9), hi = vec(-9, -9, -9), add = (p: THREE.Vector3, r: number) => { lo.min(p.clone().subScalar(r)); hi.max(p.clone().addScalar(r)); };
     const box = new THREE.Box3(), near = this.live.filter((_, i) => ["ball", "box", "pad"].includes(ex.props![i].type));
@@ -39,7 +40,7 @@ export class Stage {
     const v = ex.view ?? {}; this.target.set((lo.x + hi.x) / 2, v.y ?? (lo.y + hi.y) / 2, v.z ?? (lo.z + hi.z) / 2); this.h = v.h ?? Math.max(1.15, hi.y - lo.y + .16); this.w = v.w ?? Math.max(1.05, Math.hypot(hi.x - lo.x, hi.z - lo.z) * .93 + .1); this.floor.position.x = this.target.x; this.floor.position.z = this.target.z; this.lights.position.set(this.target.x, 0, this.target.z);
     this.az = (v.az ?? 35) * RAD; this.el = (v.el ?? 7) * RAD; this.zoom = 1;
   }
-  solve(t: number) { const s = poseAt(this.ex!, t); this.body.rig.solve(s.pose, loadOf(this.ex!)); return s; }
+  solve(t: number) { return this.moves!(t); }
   pose(t: number) { const s = this.solve(t); this.body.apply(s.work); const lift = this.ex!.up ?? true ? s.d : 1 - s.d; this.live.forEach(l => l.update(this.body.rig, lift, t)); if (this.mate && this.ex!.partner) { this.mate.rig.solve(this.ex!.partner.pose(s.d, t)); this.mate.apply(0); } return s; }
   size() { const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (w && h) { this.r.setSize(w, h, false); this.cam.aspect = w / h; } }
   render() {

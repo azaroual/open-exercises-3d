@@ -1,6 +1,7 @@
 // The mannequin: loads the mesh, solves a Pose into bones (inverse / forward kinematics), paints the muscles.
 import * as THREE from "three";
 import type { Arm, Drag, Leg, Muscle, Pose, Sides, V3 } from "./types.ts";
+import { neckOf } from "./timing.ts";
 type Vec = THREE.Vector3; type Quat = THREE.Quaternion;
 export const RAD = Math.PI / 180, clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a: number, b: number, t: number) => a + (b - a) * t, smooth = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const vec = (x: number | V3 = 0, y = 0, z = 0) => Array.isArray(x) ? new THREE.Vector3(...x) : new THREE.Vector3(x, y, z);
@@ -26,6 +27,8 @@ export class Rig {
     const piv: Record<string, string> = { clav: "clav", shHalf: "sh", uarm: "sh", elHalf: "elbow", farm: "elbow", farmTw: "elbow", hipHalf: "hip", thigh: "hip", kneeHalf: "knee", shin: "knee" };
     this.names = head.bones; for (const b of head.bones) { const j = piv[b.slice(0, -1)]; if (j) this.rest[b] = this.rest[j + b.slice(-1)]; }
   }
+  /** Closed hands on a bar: which way the thumb points. `prefer`: stay close to these orientations (see track.ts); `way`: try one (1) or the other (-1), its discomfort goes in `cost`. */
+  prefer: (Quat | null)[] | null = null; way = 0; cost = [0, 0];
   set(b: string, p: Vec, q: Quat) { this.st[b] = { p, q }; }
   /** Where a point of the resting body goes once bone `b` has moved. */
   at(b: string, r: Vec) { const s = this.st[b]; return r.clone().sub(this.rest[b]).applyQuaternion(s.q).add(s.p); }
@@ -85,7 +88,9 @@ export class Rig {
       } return fit(); };
       const f1 = f.clone(); // closed hand on a bar: the thumb can point either way along it. Keep the way asked by `palm`, unless the forearm cannot turn that far
       const cost = (start: Vec) => { const bend = Math.acos(clamp(settle(start.clone()), -1, 1)) / RAD, F = this.st["farm" + s], fd = e!.clone().sub(F.p).normalize(), g = this.gripOf(F.q, fd, f, h.n, m); return bend + 2 * Math.max(0, -g, g - 180) + 45 * (1 - start.dot(fd)); };
-      if (barAxis && !A.open) { const back = f1.clone().negate(); if (cost(f1) < cost(back)) settle(f1.clone()); } else settle(f1.clone());
+      if (barAxis && !A.open) { const back = f1.clone().negate(), want = this.prefer?.[i], way = this.way; let first: boolean;
+        if (way) { this.cost[i] = cost(way > 0 ? f1 : back); first = way > 0; } else if (want) { settle(f1.clone()); const a = h.q.angleTo(want); settle(back.clone()); first = a < h.q.angleTo(want); } else first = cost(f1) < cost(back);
+        if (first) settle(f1.clone()); else if (way) settle(back.clone()); } else { this.cost[i] = 0; settle(f1.clone()); }
       qh = h.q; fingers = f; palm = h.n;
     };
     if ("hand" in A) {
@@ -114,7 +119,7 @@ export class Rig {
     this.turn = P.turn || 0; const lean = P.lean || 0, base = ry(this.turn), tw = P.twist || 0, sd = P.side || 0, qp = base.clone().multiply(rz(-(P.roll || 0))).multiply(rx(lean)); this.set("pelvis", pel, qp); this.pelvisUsed = pel;
     const [l, th] = P.spine || [0, 0], qs = qp.clone().multiply(rx(l)).multiply(rz(-sd * .5)).multiply(ry(tw * .4)); this.set("spine", this.at("pelvis", this.rest.spine), qs);
     const qc = qs.clone().multiply(rx(th)).multiply(rz(-sd * .5)).multiply(ry(tw * .6)); this.set("chest", this.at("spine", this.rest.chest), qc);
-    const tot = lean + l + th, au = Math.abs(lean) > 80 ? 0 : -clamp(tot, -60, 75) * .32, [n1, n2] = P.neck || [au, au];
+    const [n1, n2] = neckOf(P);
     const nt = -(P.tilt || 0), qn = qc.clone().multiply(rz(nt * .55)).multiply(rx(n1)); this.set("neck", this.at("chest", this.rest.neck), qn); this.set("head", this.at("neck", this.rest.head), qn.clone().multiply(rz(nt * .45)).multiply(rx(n2)));
     for (const i of [0, 1]) { this.leg(side(P.legs, i), i, qp, base); this.arm(side(P.arms, i), i, qc, side(P.shrug ?? 0, i), side(P.reach ?? 0, i)); }
   }

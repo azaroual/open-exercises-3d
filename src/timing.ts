@@ -15,13 +15,19 @@ export function phase(e: Exercise, t: number): { d: number; work: number; half: 
   return { d, work: .15 + .25 * d + .6 * hard, half, step: t < w0 || t >= t3 ? 0 : t < t1 + stop / 2 ? 1 : 2 };
 }
 const isSides = (v: unknown) => !!v && typeof v === "object" && !Array.isArray(v) && "l" in v && "r" in v;
+/** Value of a field left out of a pose: without it, a field given in only one of the two poses would jump at the first image. */
+const REST: Record<string, unknown> = { lean: 0, roll: 0, turn: 0, twist: 0, side: 0, tilt: 0, shrug: 0, reach: 0, spine: [0, 0], out: 0, tip: 0, ankle: 0, grip: 90, palm: [0, 0, 1] };
+const rest = (k: string, own: any, other: unknown) => k === "elbow" ? Array.isArray(other) ? [.45, -1, -.35] : undefined : k === "wrist" ? own.open ? 0 : .75 : REST[k];
+/** Neck of a pose that does not give it: the head keeps looking ahead. */
+export const neckOf = (p: Pose): [number, number] => { const lean = p.lean || 0, [l, h] = p.spine || [0, 0], n = Math.abs(lean) > 80 ? 0 : -Math.min(75, Math.max(-60, lean + l + h)) * .32; return p.neck ?? [n, n]; };
 function mixAny(a: any, b: any, d: number): any {
   if (typeof a === "number" && typeof b === "number") return a + (b - a) * d; if (a === undefined) return b; if (b === undefined) return a;
+  if (isSides(a) !== isSides(b)) { if (isSides(a)) b = { l: b, r: b }; else a = { l: a, r: a }; }
   if (Array.isArray(a) && Array.isArray(b)) return a.map((x, i) => mixAny(x, b[i], d));
-  if (typeof a === "object" && typeof b === "object") { if (isSides(a) !== isSides(b)) { if (!isSides(a)) a = { l: a, r: a }; else b = { l: b, r: b }; } for (const [p, q] of [["hand", "shoulder"], ["hand", "drag"], ["shoulder", "drag"], ["foot", "hip"]]) if (p in a && q in b || q in a && p in b) throw new Error(`a and b must use the same kind of ${p === "foot" ? "leg" : "arm"}: both "${p}" or both "${q}"`); const o: Record<string, unknown> = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = mixAny(a[k], b[k], d); return o; }
+  if (typeof a === "object" && typeof b === "object") { for (const [p, q] of [["hand", "shoulder"], ["hand", "drag"], ["shoulder", "drag"], ["foot", "hip"]]) if (p in a && q in b || q in a && p in b) throw new Error(`a and b must use the same kind of ${p === "foot" ? "leg" : "arm"}: both "${p}" or both "${q}"`); const o: Record<string, unknown> = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = mixAny(a[k] ?? rest(k, a, b[k]), b[k] ?? rest(k, b, a[k]), d); return o; }
   return d < .5 ? a : b;
 }
-export const mix = (a: Pose, b: Pose, d: number): Pose => d <= 0 ? a : d >= 1 ? b : mixAny(a, b, d);
+export const mix = (a: Pose, b: Pose, d: number): Pose => d <= 0 ? a : d >= 1 ? b : a.neck || b.neck || Math.abs(a.lean || 0) > 80 !== Math.abs(b.lean || 0) > 80 ? mixAny({ ...a, neck: neckOf(a) }, { ...b, neck: neckOf(b) }, d) : mixAny(a, b, d);
 /** Left ↔ right. */
 export const mirror = (p: Pose): Pose => { const s = (v: any) => isSides(v) ? { l: v.r, r: v.l } : v; return { ...p, pelvis: p.pelvis && [-p.pelvis[0], p.pelvis[1], p.pelvis[2]], roll: -(p.roll ?? 0), turn: -(p.turn ?? 0), twist: -(p.twist ?? 0), side: -(p.side ?? 0), tilt: -(p.tilt ?? 0), shrug: s(p.shrug), reach: s(p.reach), legs: s(p.legs), arms: s(p.arms) }; };
 export function poseAt(e: Exercise, t: number): { pose: Pose; d: number; work: number; step: number } {

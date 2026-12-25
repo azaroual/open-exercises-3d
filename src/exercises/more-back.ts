@@ -38,12 +38,13 @@ const kayak=(end:boolean):Pose=>kneeling({pelvis:[0,.54,0],lean:10,twist:end?24:
 const swing=(el:number,lean:number,hip:number,bow:number):Pose=>hangFrom([.27,Y,0],el,lean,{palm:[0,0,1],elbow:[.7,-.6,.1]},{spine:[bow,bow],legs:{hip:[hip,3,0],knee:hip<0?22:6,ankle:45}});
 const mu=(t:number):Pose=>muscleUp.pose!(0,t);
 /** Rings muscle-up: the body stays between the hands. */
-const ringArm=(elbow:V3):Arm=>({hand:[.21,Y,0],bar:"z",palm:[-1,0,0],elbow});
-const ringUp:Pose[]=[hanging(Y,.21,1.13,{arms:ringArm([.7,-.6,.1])}),
- {...hanging(Y,.21,.60,{pelvis:[0,Y-.60,-.12],lean:-14,reach:-10}),arms:ringArm([.6,-1,-.2]),legs:{hip:[22,3,0],knee:20,ankle:40}},
- {pelvis:[0,Y-.43,-.43],lean:24,spine:[4,5],legs:{hip:[34,3,0],knee:24,ankle:40},arms:ringArm([.45,-.25,-1])},
- {pelvis:[0,Y-.20,-.20],lean:36,spine:[3,4],legs:{hip:[30,3,0],knee:24,ankle:40},arms:ringArm([.35,.1,-1])},
- {pelvis:[0,Y+.11,-.06],lean:9,legs:{hip:[8,3,0],knee:12,ankle:40},arms:ringArm([.45,-.3,-1])}];
+/** The rings turn with the hands: palms facing each other in the hang, down while passing over the rings, then in against the hips, thumbs forward. */
+const ringArm=(elbow:V3,bar:V3,palm:V3):Arm=>({hand:[.21,Y,0],bar,palm,elbow});
+const ringUp:Pose[]=[hanging(Y,.21,1.13,{arms:ringArm([.7,-.6,.1],[0,0,1],[-1,0,0])}),
+ {...hanging(Y,.21,.60,{pelvis:[0,Y-.60,-.12],lean:-14,reach:-10}),arms:ringArm([.6,-1,-.2],[.35,0,.9],[-1,-.6,.2]),legs:{hip:[22,3,0],knee:20,ankle:40}},
+ {pelvis:[0,Y-.43,-.43],lean:24,spine:[4,5],legs:{hip:[34,3,0],knee:24,ankle:40},arms:ringArm([.45,-.25,-1],[.75,0,.65],[-.2,-1,-.2])},
+ {pelvis:[0,Y-.20,-.20],lean:36,spine:[3,4],legs:{hip:[30,3,0],knee:24,ankle:40},arms:ringArm([.35,.1,-1],[1,0,-.1],[0,-.7,-.7])},
+ {pelvis:[0,Y+.11,-.06],lean:9,legs:{hip:[8,3,0],knee:12,ankle:40},arms:ringArm([.45,-.3,-1],[0,0,-1],[-1,0,0])}];
 const ringMuscleUp=(id:Name,gear:Gear[],props:Prop[],fr:string,en:string):Exercise=>make(id,gear,["lats","triceps"],["chest","biceps","abs","upper-back"],
  fr+"|Tire les anneaux vers le bas de la poitrine, puis avance le buste au-dessus des mains.|Pousse jusqu’aux bras tendus, puis redescends par le même chemin.|À éviter : écarter les coudes ou te jeter vers le haut.",
  en+"|Pull the rings to your lower chest, then bring your torso over your hands.|Press to straight arms, then lower the same way.|Avoid: flaring your elbows or throwing yourself up.",

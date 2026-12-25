@@ -179,12 +179,13 @@ const film = (seconds: number, ...keys: [number, Pose][]): Partial<Exercise> => 
 /** One bell or two: same arm path; with two, wider feet leave room between the knees. */
 const bells = (two: boolean) => {
   const body = (arm: Arm, p: Partial<Pose>): Pose => standing({ legs: foot(two ? .29 : .21, 16), ...p, arms: two ? arm : { l: arm, r: { shoulder: [16, 60, 0], elbow: 14, grip: 90 } } });
-  const press = (d: number) => pressArm(d, { kettlebell: true });
+  /** Handle axis turned end for end: the thumb goes from the front (arm down) over the top to the back (hand at the shoulder), and never the other way round. */
+  const over = (A: Arm): Arm => ({ ...A, bar: (A.bar as V3).map(x => -x) as V3 }), press = (d: number) => over(pressArm(d, { kettlebell: true }));
   return {
     low: body(byChest([two ? .105 : .04, -.15, .434], [-1, 0, 0], [.6, -.6, -.6], [.35, .62, .7]), { lean: 58, bend: 48 }),
     hip: body(byChest([two ? .20 : .17, -.25, .35], [-1, 0, 0], [.5, -1, -.5], [.2, .62, .75]), { lean: 3, bend: 7 }),
-    chest: body(byChest([.23, .22, .40], [-1, 0, 0], [.8, -1, -.2], [.4, -.62, .68]), { lean: 0, bend: 5 }),
-    high: body(byChest([.27, .62, .20], turned(50).palm, [.9, -1, .2], turned(50).bar), { lean: 0, bend: 6 }),
+    chest: body(byChest([.23, .22, .40], [-1, 0, 0], [.8, -1, -.2], [-.4, .62, -.68]), { lean: 0, bend: 5 }),
+    high: body(over(byChest([.27, .62, .20], turned(50).palm, [.9, -1, .2], turned(50).bar)), { lean: 0, bend: 6 }),
     rack: body(press(0), { lean: 0, bend: 8 }), dip: body(press(0), { lean: 3, bend: 36 }), drive: body(press(.5), { lean: -1, bend: 4 }), catch: body(press(1), { lean: 3, bend: 34 }), top: body(press(1), { lean: -1, bend: 5 }),
   };
 };

@@ -1,7 +1,8 @@
-import { mirror } from "../postures.ts";
+import { extra } from "./extra.ts";
+import { mirror, mix, plank } from "../postures.ts";
 import { chest } from "./chest.ts";
-import type { Arm, Exercise } from "../types.ts";
-import { type PressOpt, arc, press as buildPress, fly as buildFly, type FlyOpt, decline, incline, onBall, over, belly, pushPose, flat, foot, seated, standing, blend, behind } from "./chest-kit.ts";
+import type { Arm, Exercise, Prop } from "../types.ts";
+import { floor, bench, aboveHand, type PressOpt, arc, press as buildPress, fly as buildFly, type FlyOpt, decline, incline, onBall, over, belly, pushPose, flat, foot, seated, standing, blend, behind } from "./chest-kit.ts";
 
 const slope = incline();
 const ball = onBall();
@@ -276,3 +277,507 @@ export const list: Exercise[] = [
     steps:{fr:["Prends appui sur la barre devant les hanches, mains en pronation.","Penche le buste en avant et fléchis les bras.","Repousse la barre pour remonter.","À éviter : balancer les jambes."],en:["Support yourself over a bar in front of your hips with an overhand grip.","Lean over the bar as you bend your arms.","Press down to rise above the bar.","Avoid: swinging the legs."]}
   },
 ];
+
+function movement(
+  id: string,
+  en: string,
+  fr: string,
+  pose: NonNullable<Exercise["pose"]>,
+  english: string,
+  french: string,
+  options: Partial<Exercise> = {},
+): Exercise {
+  return {
+    id,
+    en,
+    fr,
+    area: "chest",
+    main: ["chest"],
+    help: ["triceps", "front-delts", "abs"],
+    gear: ["bodyweight"],
+    up: false,
+    pose,
+    steps: { en: english.split("|"), fr: french.split("|") },
+    view: { az: 58, el: 13 },
+    ...options,
+  };
+}
+const stepBox: Prop = { type: "box", size: [.94, .34, .45], pos: [0, 0, .48] };
+function depthPush(incline: boolean): Exercise {
+  const h = incline ? .34 : 0, z = incline ? .48 : .64;
+  return movement(
+    incline ? "box-depth-push-up" : "drop-push-up",
+    incline ? "Incline depth jump push-up" : "Drop push-up",
+    incline ? "Pompes sautées sur plan incliné" : "Pompes en contrebas",
+    (_, t) => {
+      const x = Math.abs(2 * t - 1), f = Math.max(0, 1 - ((x - .6) / .22) ** 2);
+      const s = Math.min(1, Math.max(0, (x - .46) / .28)), drop = Math.max(0, 1 - x / .38);
+      const level = h + .115 * s;
+      return pushPose(.93 * drop, { z, h: level + .06 * f, w: .21 + .17 * s }, { arms: flat(.21 + .17 * s, z, level + .11 * f) });
+    },
+    "Start with palms on two low blocks.|Drop between them and bend your elbows on contact.|Spring back onto the blocks with soft elbows.",
+    "Prends appui sur deux cales basses.|Lâche les cales et amortis entre elles en pliant les bras.|Repousse vivement pour revenir sur les cales.",
+    {
+      gear: ["box", "bodyweight"],
+      tempo: "cycle",
+      seconds: 2,
+      props: [...(incline ? [stepBox] : []), ...[-1, 1].map((s): Prop => ({ type: "box", size: [.165, .115, .32], pos: [s * .38, h, z] }))],
+    },
+  );
+}
+list.push(
+  movement(
+    "ball-assisted-chest-stretch",
+    "Partner chest stretch seated on a ball",
+    "Étirement assis sur ballon avec partenaire",
+    () => seated(.56, { legs: foot(.21, 12, .32), arms: { hand: [.59, 1.18, -.34], open: true, palm: [0, 1, 0], elbow: [1, -1, 0] } }),
+    "Sit tall on a stable ball with arms spread.|Have a partner support your forearms gently from behind.|Keep breathing and signal when to ease off.",
+    "Assieds-toi sur un ballon stable et ouvre les bras.|Ton partenaire soutient doucement tes avant-bras par derrière.|Respire et indique quand relâcher.",
+    {
+      area: "stretch",
+      tempo: "hold",
+      gear: ["ball"],
+      help: ["front-delts"],
+      props: [{ type: "ball", r: .285, pos: [0, 0, 0] }],
+      partner: {
+        at: [0, 0, -.7],
+        pose: () => standing({ arms: { hand: [.55, 1.15, .31], palm: [0, 1, 0], open: true, elbow: [1, -1, 0] } }),
+      },
+      view: { az: 32, el: 12 },
+    },
+  ),
+  press("barbell-guillotine-press", "Guillotine bench press", "Développé couché guillotine", {
+    low: [.44, .242, .205],
+    steps: {
+      en: [
+        "Use a light bar with safety stops and a wide grip.",
+        "Lower slowly above the collarbones, leaving clearance.",
+        "Press straight up without lifting your hips.",
+      ],
+      fr: [
+        "Prends une barre légère en prise large avec des butées.",
+        "Descends lentement au-dessus des clavicules en gardant une marge.",
+        "Pousse à la verticale sans décoller les fesses.",
+      ],
+    },
+  }),
+  movement(
+    "barbell-rolling-fly",
+    "Rolling barbell floor fly",
+    "Écarté au sol sur barres roulantes",
+    (_, t) => {
+      const d = Math.sin(Math.PI * t) ** 2;
+      return pushPose(d, { h: .224, z: .57 }, {
+        arms: { hand: [.26 + .48 * Math.sqrt(d), .224, .57], bar: "z", palm: [-1, -1, 0], elbow: [1, -.5, -1] },
+      });
+    },
+    "Set two parallel barbells on equal round plates.|Brace in a plank and roll them apart with soft elbows.|Draw the bars together under your shoulders.",
+    "Place deux barres parallèles sur des disques ronds identiques.|En planche, écarte les barres en roulant, coudes souples.|Ramène les barres sous tes épaules.",
+    {
+      tempo: "cycle",
+      seconds: 4,
+      gear: ["barbell"],
+      props: [{ type: "barbell", length: 1.55, side: "l" }, { type: "barbell", length: 1.55, side: "r" }],
+      view: { az: 22, el: 32, w: 2.55 },
+    },
+  ),
+  movement(
+    "box-reverse-push-up",
+    "Reverse-grip incline push-up",
+    "Pompes inclinées mains retournées",
+    (d) => pushPose(d, { h: .34, z: .48, turn: 146 }),
+    "Set your palms on a step, fingers angled back.|Lower with elbows close and hips in line.|Press away without forcing the wrists.",
+    "Pose les mains sur une marche, doigts vers l’arrière.|Descends coudes serrés et corps aligné.|Repousse sans forcer sur les poignets.",
+    { gear: ["bodyweight", "box"], props: [stepBox] },
+  ),
+  movement(
+    "modified-hindu-push-up",
+    "Modified Hindu push-up",
+    "Pompes hindoues simplifiées",
+    (d) => {
+      const low = pushPose(.86);
+      return d < .55
+        ? mix(plank(-24, { arms: flat(.28, .64), neck: [0, 0], reach: 6 }, { hips: 69 }), low, d / .55)
+        : mix(low, plank(41, { arms: flat(.28, .64), neck: [-16, -16], reach: -6 }, { hips: -36 }), (d - .55) / .45);
+    },
+    "Start with hips high and hands planted.|Sweep your chest low and lift the breastbone.|Reverse the sweep to raise your hips again.",
+    "Pars bassin haut, mains ancrées.|Rase le sol avec la poitrine puis relève le sternum.|Refais le trajet à l’envers pour remonter les hanches.",
+  ),
+  movement(
+    "clock-push-up",
+    "Clock push-up",
+    "Pompes en horloge",
+    (_, t) => {
+      const step = t * 4, i = Math.floor(step), u = step - i;
+      const hand = (side: number, start: number) => {
+        const f = Math.min(1, Math.max(0, (u - start) * 6)), a = (i + f) * Math.PI / 2;
+        return flat(.29 + side * .132 * Math.sin(a), .64 + side * .145 * Math.cos(a), .05 * Math.sin(Math.PI * f));
+      };
+      return pushPose(Math.sin(Math.min(1, u * 1.5) * Math.PI) ** 2, { apart: .18, reach: .51 }, {
+        arms: { l: hand(1, 2 / 3), r: hand(-1, 5 / 6) },
+      });
+    },
+    "Start with one palm ahead of the other.|Do a push-up at each new hand position.|Step your hands around the dial between reps.",
+    "Décale une main devant l’autre.|Fais une pompe à chaque nouvelle position.|Entre les répétitions, déplace les mains autour du cadran.",
+    { tempo: "cycle", seconds: 10, view: { az: 26, el: 48 } },
+  ),
+  depthPush(false),
+  movement(
+    "planche-push-up",
+    "Full planche push-up",
+    "Pompes en planche complète",
+    (d) => ({
+      pelvis: [0, .418 - .202 * d, 0],
+      lean: 90,
+      spine: [2, 2],
+      neck: [-10, -10],
+      reach: 10,
+      legs: { hip: [0, 1, 0], knee: 0, ankle: 55 },
+      arms: flat(.24, .125, 0, [.4, -1, -.2], 30),
+    }),
+    "Lean beyond your palms and float both feet.|Bend your elbows while keeping your body level.|Push back to straight arms without dropping the hips.",
+    "Avance les épaules et décolle les pieds.|Plie les coudes en gardant le corps horizontal.|Retends les bras sans laisser tomber le bassin.",
+  ),
+  depthPush(true),
+  movement(
+    "korean-dip",
+    "Korean dip",
+    "Dips coréens",
+    (d) => ({
+      pelvis: [0, 1.2 - .15 * d, .19 + .1 * d],
+      lean: 7 + 12 * d,
+      legs: { hip: [20, 4, 0], knee: 12, ankle: 25 },
+      arms: { hand: [.31, 1.14, 0], bar: "x", palm: [0, -1, -.4], elbow: [.4, -.3, -1] },
+    }),
+    "Support yourself on a straight bar behind your hips.|Bend the elbows back as your hips move forward.|Push down through both hands to rise.",
+    "Prends appui sur une barre derrière les hanches.|Fléchis les coudes vers l’arrière en avançant le bassin.|Pousse sur les deux mains pour remonter.",
+    { gear: ["pullup-bar", "bodyweight"], props: [{ type: "pullup", y: 1.14 }] },
+  ),
+  movement(
+    "standing-push-pull",
+    "Standing bodyweight push and pull",
+    "Poussée et tirage debout à vide",
+    (d) =>
+      standing({
+        arms: { hand: blend([.28, .09, .16], [.2, .2, .6], d), in: "chest", palm: [0, 0, 1], open: true, elbow: [.4, -.3, -1] },
+        reach: -10 + 20 * d,
+      }),
+    "Stand tall with open hands by your chest.|Push both palms forward and spread the shoulder blades.|Pull your elbows back against imaginary resistance.",
+    "Debout, mains ouvertes près de la poitrine.|Pousse les paumes devant toi en écartant les omoplates.|Ramène les coudes comme si tu tirais une charge.",
+    { up: true },
+  ),
+  movement(
+    "superman-push-up",
+    "Superman push-up",
+    "Pompes Superman",
+    (_, t) => {
+      const x = Math.abs(t - .5), f = Math.max(0, 1 - (x / .125) ** 2);
+      if (!f) return pushPose(.94 * Math.sin((x - .125) * Math.PI / .375) ** 2);
+      const p = pushPose(0);
+      return {
+        ...p,
+        pelvis: blend(p.pelvis!, [0, .62, .18], f),
+        lean: p.lean! + (89 - p.lean!) * f,
+        legs: { foot: [.09, .47 * f, -.8 - .065 * f], tip: 60 + 20 * f },
+        arms: flat(.28, .64 + .696 * f, .59 * f),
+      };
+    },
+    "Start in a strong plank and lower your chest.|Drive hands and toes off the ground and reach forward.|Bring hands back under your shoulders before landing.",
+    "Pars en planche et descends la poitrine.|Décolle mains et pieds en projetant les bras en avant.|Ramène les mains sous les épaules avant la réception.",
+    { tempo: "cycle", seconds: 2 },
+  ),
+  movement(
+    "dome-push-up",
+    "BOSU push-up",
+    "Pompes sur demi-ballon",
+    (d) => pushPose(d, { w: .235, z: .56, h: .22 }),
+    "Grip the flat platform with the dome down.|Lower your chest while keeping the platform level.|Press evenly through both hands.",
+    "Pose les mains sur le plateau, dôme au sol.|Descends en gardant le plateau horizontal.|Pousse autant des deux côtés.",
+    { gear: ["bodyweight", "ball"], props: [{ type: "dome", pos: [0, 0, .56], flip: true }] },
+  ),
+);
+
+function uprightCross(high: boolean): Exercise {
+  return movement(
+    high ? "cable-upper-chest-cross" : "cable-upright-cross",
+    high ? "Upper chest cable crossover" : "Upright cable crossover",
+    high ? "Vis-à-vis vers le haut des pectoraux" : "Vis-à-vis buste vertical",
+    (d) => standing({ lean: 0, bend: 12, legs: foot(.17), arms: arc(high ? 45 + 60 * d : 87, 83 - 79 * d, 21, 8) }),
+    "Stand tall between the pulleys with soft knees.|" +
+      (high ? "Sweep the low handles up toward your collarbones." : "Bring the handles together at chest height.") +
+      "|Open slowly without leaning forward.",
+    "Tiens-toi droit entre les poulies, genoux souples.|" +
+      (high ? "Remonte les poignées basses vers les clavicules." : "Réunis les poignées devant le sternum.") +
+      "|Ouvre lentement sans te pencher.",
+    {
+      gear: ["cable"],
+      up: true,
+      props: [{ type: "cable", grip: "handle", from: [1.15, high ? .15 : 1.39, -.55] }],
+      view: { az: 25, el: 13 },
+    },
+  );
+}
+list.push(
+  uprightCross(false),
+  uprightCross(true),
+  movement(
+    "dumbbell-around-pullover",
+    "Circular dumbbell pullover",
+    "Pull-over circulaire avec haltère",
+    (_, t) => {
+      const a = 2 * Math.PI * t, side = .14 * Math.sin(a), angle = 121 - 34 * Math.cos(a);
+      return bench.pose({ l: over(angle, .57, .038 + side), r: over(angle, .57, .038 - side) });
+    },
+    "Hold one dumbbell above your chest with both hands.|Circle it past one side of your head and behind it.|Return along the other side, keeping your ribs down.",
+    "Tiens un haltère à deux mains au-dessus du buste.|Décris un cercle en passant à côté puis derrière la tête.|Reviens par l’autre côté sans cambrer.",
+    {
+      gear: ["dumbbell", "bench"],
+      main: ["chest", "lats"],
+      help: ["triceps"],
+      tempo: "cycle",
+      seconds: 5,
+      props: [...bench.props, { type: "dumbbell", hold: "between" }],
+      view: { az: 39, el: 45 },
+    },
+  ),
+);
+
+function rollerReach(single: boolean): Exercise {
+  return movement(
+    single ? "roller-single-leg-reach" : "roller-seated-reach",
+    single ? "Single-leg seated roller shoulder reach" : "Seated roller shoulder flexion and retraction",
+    single ? "Ouverture sur rouleau en appui unipodal" : "Flexion des épaules assis sur rouleau",
+    (d) =>
+      seated(.144, {
+        legs: single ? { l: foot(.14, 5, .59), r: { hip: [90, 6, 0], knee: 5, ankle: 0 } } : foot(.14, 5, .59),
+        arms: { shoulder: [80 + 75 * d, 18, 0], grip: 90, elbow: 8, open: true },
+        reach: 4 - 15 * d,
+        shrug: -4,
+      }),
+    (single ? "Sit across a roller and lift one foot." : "Sit across a roller with both feet planted.") +
+      "|Raise your arms as you draw your shoulders down and back.|Lower slowly without rocking the roller.",
+    (single ? "Assieds-toi sur le rouleau et décolle un pied." : "Assieds-toi sur le rouleau, pieds au sol.") +
+      "|Lève les bras en abaissant et rapprochant les omoplates.|Redescends sans faire rouler le support.",
+    { gear: ["roller"], area: "stretch", help: ["front-delts", "upper-back"], props: [{ type: "roller", pos: [0, 0, 0] }] },
+  );
+}
+function chestThrow(kind: "three" | "repeat" | "single" | "run"): Exercise {
+  const repeat = kind === "repeat", run = kind === "run", low = kind === "three";
+  const [id, en, fr, setup, depart] = {
+    three: [
+      "medball-three-point-pass",
+      "Three-point medicine ball chest push",
+      "Passe lestée départ trois appuis",
+      "Crouch over the ball with one foot back.",
+      "Accroupis-toi devant le ballon, un pied en arrière.",
+    ],
+    repeat: [
+      "medball-rebound-pass",
+      "Repeated medicine ball chest push",
+      "Passes lestées enchaînées",
+      "Stand square to a wall with knees soft.",
+      "Face au mur, garde les genoux souples.",
+    ],
+    single: [
+      "medball-reset-pass",
+      "Single response medicine ball push",
+      "Passe lestée avec arrêt",
+      "Stand square with the ball against your chest.",
+      "Debout de face, tiens le ballon contre la poitrine.",
+    ],
+    run: [
+      "medball-running-pass",
+      "Running medicine ball chest pass",
+      "Passe lestée avec élan",
+      "Take a running step with the ball at your chest.",
+      "Fais un pas de course, ballon contre le buste.",
+    ],
+  }[kind];
+  return movement(
+    id,
+    en,
+    fr,
+    (_, t) => {
+      const d = Math.sin(Math.PI * (repeat ? 2 : 1) * t) ** 2, p = run ? d : 0;
+      const rise = low ? Math.min(1, d * 1.7) : d, push = low ? Math.max(0, (d - .42) / .58) : d;
+      const arms: Arm = {
+        hand: [.125, .13 + .12 * push, .25 + .39 * push + (low ? .36 * (1 - rise) : 0)],
+        in: "chest",
+        palm: [-1, 0, 0],
+        open: true,
+        wrist: .8,
+        elbow: [.8, -1, -.2],
+      };
+      return standing({
+        bend: undefined,
+        balance: false,
+        pelvis: [0, low ? .49 + .36 * rise : .85 + .035 * d, low ? -.19 + .2 * rise : -.06 + .15 * p],
+        lean: low ? 62 - 47 * rise : 6 + 9 * d,
+        reach: 12 * push,
+        legs: low || run
+          ? {
+            l: foot(.135, 6, low ? .19 : -.1 + .4 * p, { tip: 0, foot: [.135, .12 * Math.sin(Math.PI * p), low ? .19 : -.1 + .4 * p] }),
+            r: foot(.135, 8, -.29, { tip: 24 + 30 * d }),
+          }
+          : foot(.18, 8, -.01),
+        arms,
+      });
+    },
+    setup + "|Drive through your legs and throw straight ahead." +
+      (repeat ? "|Cushion each rebound and push again immediately." : "|Reset your stance before the next throw."),
+    depart + "|Pousse sur les jambes et lance droit devant." +
+      (repeat ? "|Amortis le rebond et relance aussitôt." : "|Replace tes pieds avant le lancer suivant."),
+    { gear: ["medball"], tempo: "cycle", seconds: repeat ? 2.3 : 3, props: [{ type: "medball" }], view: { az: 67, el: 8 } },
+  );
+}
+const extended = press(
+  "kettlebell-extended-floor-press",
+  "Extended-range kettlebell floor press",
+  "Développé au sol avec rotation et kettlebell",
+  { on: floor, mode: "single", grip: "neutral" },
+);
+list.push(
+  movement(
+    "dumbbell-ball-bridge-pullover",
+    "Swiss ball pullover with hip extension",
+    "Pull-over sur ballon avec extension des hanches",
+    (d) => {
+      const p = mix(raised.pose(over(155, .62, .038)), ball.pose(over(92, .594, .038)), d);
+      p.pelvis![1] += .055 * (1 - d);
+      p.legs = foot(.19, 10, .64);
+      return p;
+    },
+    "Rest your shoulders on the ball with hips low and weight overhead.|Raise your hips as you pull the weight over your chest.|Lower together with your ribs tucked.",
+    "Épaules sur le ballon, bassin bas et charge derrière la tête.|Monte les hanches en ramenant la charge au-dessus du buste.|Redescends sans creuser le dos.",
+    { gear: ["ball", "dumbbell"], up: true, main: ["chest", "glutes"], help: ["lats", "abs"], props: ballPullover(false).props },
+  ),
+  {
+    ...extended,
+    pose: (d, t) => ({
+      ...extended.pose!(d, t),
+      arms: { l: (extended.pose!(d, t).arms as { l: Arm }).l, r: belly },
+      twist: -6 * (1 - d),
+      pelvis: [0, .112 + .019 * (1 - d), .25],
+      reach: { l: 13 - 17 * d, r: -4 },
+    }),
+    steps: {
+      en: [
+        "Lie on your back with one bell above your shoulder.",
+        "Lower until your upper arm rests on the floor.",
+        "Press up and roll slightly onto the opposite shoulder to reach higher.",
+      ],
+      fr: [
+        "Allonge-toi, kettlebell au-dessus de l’épaule.",
+        "Descends jusqu’à poser le haut du bras au sol.",
+        "Pousse et roule un peu sur l’épaule opposée pour gagner en amplitude.",
+      ],
+    },
+  },
+  movement(
+    "kettlebell-plyo-push-up",
+    "Plyometric kettlebell push-up",
+    "Pompes explosives sur kettlebells",
+    (_, t) => {
+      const x = Math.abs(t - .5), f = Math.max(0, 1 - (x / .105) ** 2), d = x < .105 ? 0 : Math.sin(Math.PI * (x - .105) / .395) ** 2;
+      return pushPose(.93 * d, { z: .55, h: .244 + .074 * f }, {
+        arms: { hand: [.29, .244 + .075 * f, .55], bar: "z", palm: [-1, 0, 0], elbow: [.6, -.5, -1] },
+      });
+    },
+    "Brace over two flat-bottomed bells.|Lower between them then spring up with the handles in hand.|Land evenly and bend the elbows to absorb the impact.",
+    "Prends appui sur deux kettlebells à fond plat.|Descends entre elles puis bondis sans lâcher les poignées.|Amortis des deux côtés en pliant les bras.",
+    { gear: ["kettlebell", "bodyweight"], tempo: "cycle", seconds: 2, props: [{ type: "kettlebell" }] },
+  ),
+  chestThrow("three"),
+  chestThrow("repeat"),
+  chestThrow("single"),
+  chestThrow("run"),
+  rollerReach(true),
+  rollerReach(false),
+);
+
+function weightedSupport(dip: boolean): Exercise {
+  const base = dip ? list.find((e) => e.id === "straight-bar-chest-dip")! : depthPush(false);
+  // A close-fitting vest keeps the load against the trunk during flight.
+  const vest: Prop[] = [{ type: "pad", on: "chest", size: [.295, .305, .068], pos: [0, 1.285, -.145] }];
+  for (const s of [-1, 1]) {
+    vest.push({ type: "pad", on: "chest", size: [.054, .058, .282], pos: [s * .115, 1.475, -.014] }, {
+      type: "pad",
+      on: "chest",
+      size: [.056, .32, .046],
+      pos: [s * .115, 1.31, .102],
+    }, { type: "pad", on: "chest", size: [.043, .08, .23], pos: [s * .146, 1.17, -.017] });
+  }
+  return {
+    ...base,
+    id: dip ? "weighted-straight-bar-dip" : "weighted-drop-push-up",
+    en: dip ? "Weighted straight bar dip" : "Weighted drop push-up",
+    fr: dip ? "Dips lestés sur barre droite" : "Pompes en contrebas avec gilet lesté",
+    gear: [...base.gear, "plate"],
+    props: [...base.props!, ...vest],
+    steps: {
+      en: ["Fasten a weighted vest snugly.", ...base.steps.en.slice(0, 3)],
+      fr: ["Ajuste bien ton gilet lesté.", ...base.steps.fr.slice(0, 3)],
+    },
+  };
+}
+
+const pikeBall = extra.find((e) => e.id === "ball-pike")!;
+list.push(
+  weightedSupport(false),
+  weightedSupport(true),
+  movement(
+    "ball-pike-push-up",
+    "Swiss ball pike push-up",
+    "Pompes et fermeture carpée sur ballon",
+    (_, t) => {
+      t = (t + .25) % 1;
+      const x = Math.sin(2 * Math.PI * t) ** 2;
+      if (t >= .5) return pikeBall.pose!(x, t);
+      const p = mix(pikeBall.pose!(0, 0), {
+        pelvis: [0, .35, -.105],
+        lean: 101,
+        spine: [1, 0],
+        neck: [-6, -6],
+        legs: { hip: [1, 3, 0], knee: 3, ankle: 40 },
+        arms: flat(.2, .42),
+      }, x);
+      p.arms = flat(.2, .42, 0, aboveHand(.2, .42, 0, p.pelvis!, p.lean!));
+      return p;
+    },
+    "Set your ankles on a ball and plant both hands.|Do a push-up, then lift your hips to roll the ball in.|Roll back to a plank with straight legs.",
+    "Pose les chevilles sur le ballon, mains au sol.|Fais une pompe puis lève les hanches pour rapprocher le ballon.|Reviens en planche, jambes tendues.",
+    { gear: ["ball", "bodyweight"], tempo: "cycle", seconds: 6, props: pikeBall.props, view: pikeBall.view },
+  ),
+  movement(
+    "machine-arm-bike",
+    "Upper body ergometer",
+    "Vélo à bras",
+    (_, t) => {
+      const hand = (s: number): Arm => ({
+        hand: [.195, 1.05 + s * .136 * Math.cos(t * 2 * Math.PI), .454 + s * .136 * Math.sin(t * 2 * Math.PI)],
+        bar: "x",
+        palm: [0, -1, 0],
+        elbow: [.45, -1, -.4],
+      });
+      return seated(.43, { legs: foot(.21, 10, .39), arms: { l: hand(1), r: hand(-1) } });
+    },
+    "Sit with the axle level with your shoulders.|Push one handle as you pull the other.|Keep turning smoothly without rocking your trunk.",
+    "Assieds-toi avec l’axe à hauteur des épaules.|Pousse une poignée en tirant l’autre.|Tourne régulièrement sans balancer le buste.",
+    {
+      area: "cardio",
+      gear: ["machine"],
+      also: ["arm bike", "hand cycle"],
+      tempo: "cycle",
+      seconds: 1.55,
+      help: ["front-delts", "triceps", "biceps", "upper-back"],
+      props: [
+        { type: "rod", from: [0, .04, -.22], to: [0, .04, .76], r: .04 },
+        { type: "rod", from: [0, .04, 0], to: [0, .39, 0], r: .04 },
+        { type: "pad", pos: [0, .39, 0], size: [.39, .08, .32] },
+        { type: "rod", from: [0, .04, .72], to: [0, 1.05, .454], r: .041 },
+        { type: "rod", from: [-.133, 1.05, .454], to: [.133, 1.05, .454], r: .055 },
+        { type: "lever", pivot: [.133, 1.05, .454], to: "hands", r: .016 },
+      ],
+    },
+  ),
+);
