@@ -23,7 +23,7 @@ function mixAny(a: any, b: any, d: number): any {
 }
 export const mix = (a: Pose, b: Pose, d: number): Pose => d <= 0 ? a : d >= 1 ? b : mixAny(a, b, d);
 /** Left ↔ right. */
-export const mirror = (p: Pose): Pose => { const s = (v: any) => isSides(v) ? { l: v.r, r: v.l } : v; return { ...p, pelvis: p.pelvis && [-p.pelvis[0], p.pelvis[1], p.pelvis[2]], roll: -(p.roll ?? 0), turn: -(p.turn ?? 0), twist: -(p.twist ?? 0), side: -(p.side ?? 0), shrug: s(p.shrug), reach: s(p.reach), legs: s(p.legs), arms: s(p.arms) }; };
+export const mirror = (p: Pose): Pose => { const s = (v: any) => isSides(v) ? { l: v.r, r: v.l } : v; return { ...p, pelvis: p.pelvis && [-p.pelvis[0], p.pelvis[1], p.pelvis[2]], roll: -(p.roll ?? 0), turn: -(p.turn ?? 0), twist: -(p.twist ?? 0), side: -(p.side ?? 0), tilt: -(p.tilt ?? 0), shrug: s(p.shrug), reach: s(p.reach), legs: s(p.legs), arms: s(p.arms) }; };
 export function poseAt(e: Exercise, t: number): { pose: Pose; d: number; work: number; step: number } {
   const f = phase(e, t); if (e.pose) { const p = e.pose(f.d, t); return { ...f, pose: e.tempo === "alt" && f.half ? mirror(p) : p }; }
   const a = e.a!, b = e.b ?? e.a!; return { ...f, pose: e.tempo === "alt" && f.half ? mirror(mix(mirror(a), b, f.d)) : mix(a, b, f.d) };

@@ -27,6 +27,7 @@ Start from `src/postures.ts`: `standing`, `hinged`, `seated`, `supine`, `prone`,
 
 - **Pelvis.** Standing: give `bend` (knee flexion; the height follows) and `balance: true` (the hips move back or forth so that body + load stay above mid-foot). Otherwise give `pelvis: [x, y, z]`. Sitting on a surface at height h: y = h + .118. Lying on it: y = h + .112.
 - **Trunk.** `lean`: 0 upright, 90 face down, -90 on the back. `spine: [lumbar, thoracic]` rounds (+) or arches (-). `twist`, `side`, `roll`, `turn`.
+- **Head.** `neck: [neck, head]` bends it forward (+), `tilt` sideways to its left.
 - **Legs.** `foot(w, out, z)` puts the foot on the floor (`tip` lifts the heel). Or joint angles `{ hip: [flexion, abduction, rotation], knee, ankle }` when the foot is free.
 - **Arms.**
   - Joint angles `{ shoulder: [elevation, plane, rotation], elbow, grip }` for curls, raises, extensions: the hand then travels on a real arc. Elevation 0 = hanging, 90 = horizontal, 180 = overhead. Plane 0 = forwards, 90 = sideways, 180 = backwards, negative = across. With rotation 0 the elbow bends forwards when the arm hangs, upwards when it points forwards, backwards when it is overhead; for an arm out to the side, rotation 0 bends it forwards and rotation 90 bends it upwards. `grip`: 0 supinated, 90 neutral, 180 pronated. Add `bar: "x", width` when both hands hold one straight bar.

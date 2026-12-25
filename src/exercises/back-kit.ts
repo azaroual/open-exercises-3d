@@ -66,9 +66,9 @@ export function chin(name:Name,w:number,o:ChinOpt={}):Exercise {
  steps:pullSteps(...(o.first??["Suspends-toi, bras longs et ventre gainé.","Hang with long arms and brace your core."]))};
 }
 export function advancedChin(name:Name,style:string,more:Partial<Exercise>={}):Exercise {
- const one=style==="one",side=style==="side",sternum=style==="sternum",neutral=style==="neutral",scap=style==="scap";
+ const front=style==="one-over",one=style==="one"||front,side=style==="side",sternum=style==="sternum",neutral=style==="neutral",scap=style==="scap";
  const w=one?.095:neutral?.115:side?.365:scap?.28:sternum?.19:.22;
- const h=(top:boolean):Arm=>({hand:[w,2.25,0],palm:neutral?[-1,0,0]:side?PALM.over:[0,0,scap?1:-1],bar:neutral?"z":"x",elbow:side?[1,-1,.1]:sternum?[.35,-1,top?-.35:.4]:[.45,-1,.1]});
+ const h=(top:boolean):Arm=>({hand:[w,2.25,0],palm:neutral?[-1,0,0]:side||front?PALM.over:[0,0,scap?1:-1],bar:neutral?"z":"x",elbow:side?[1,-1,.1]:sternum?[.35,-1,top?-.35:.4]:[.45,-1,.1]});
  const pose=(top:boolean)=>hanging(2.25,w,1.1,{pelvis:[side&&top?.145:0,top?scap?1.132:sternum?1.84:1.65:scap?1.07:side?1.125:one?1.095:1.09,top?sternum?.19:-.025:-.02],
  arms:one?{l:h(top),r:free()}:h(top),lean:scap?0:top?sternum?-36:-9:0,spine:[-2,top&&!scap?-6:-3],reach:top?-12:2,shrug:scap?top?-12:12:0});
  const props:Prop[]=[{type:"pullup",y:2.25,z:neutral?.17:0}];
@@ -126,7 +126,7 @@ export function seatedRow(name:Name,o:PullRow={}):Exercise {
  const from:V3=o.from??[tool==="handle"||tool==="band"?w:0,high?1.98:base==="stand"?.94:base==="floor"?.32:.8,1.35];
  if(tool==="lever"){
  const p:V3=o.from??(high?[.31,.5,1.05]:[.31,.165,.68]);
- props.push(...one?[rod(p,"handL",.018),rod([-p[0],p[1],p[2]],[-w,high?1.33:1.045,high?.40:.53],.018)]:[{type:"lever",pivot:p,to:"hands"} as Prop],{type:"pad",size:[.25,.25,.07],pos:[0,.9,.154]},rod([0,.9,.16],[0,0,.36]));
+ props.push(...one?[{type:"lever",pivot:p,to:"hands",side:"l"} as Prop,rod([-p[0],p[1],p[2]],[-w,high?1.33:1.045,high?.40:.53],.018)]:[{type:"lever",pivot:p,to:"hands"} as Prop],{type:"pad",size:[.25,.25,.07],pos:[0,.9,.154]},rod([0,.9,.16],[0,0,.36]));
  for(const x of [-p[0],p[0]])props.push(rod([x,p[1],p[2]],[x,0,p[2]+.1]));
  }else if(tool==="band")props.push({type:"band",from,side:one?"l":undefined});
  else props.push({type:"cable",from,grip:tool,width:o.bar??(grip==="under"?.6:.9),side:one?"l":undefined});
@@ -197,14 +197,14 @@ export function ballExtension(name:Name,o:BallOpt={}):Exercise {
 }
 
 /* ---------- Chest on a bench ---------- */
-export type SupOpt={shrug?:"back"|"up";tool?:"dumbbells"|"barbell"|"lever"|"handle"|"rope";flat?:boolean;grip?:Grip;w?:number;one?:boolean;end?:V3;elbow?:V3;view?:Exercise["view"];steps?:Exercise["steps"];pivot?:V3;main?:Muscle[];help?:Muscle[]};
+export type SupOpt={shrug?:"back"|"up";tool?:"dumbbells"|"barbell"|"lever"|"handle"|"rope";flat?:boolean;grip?:Grip;w?:number;one?:boolean;end?:V3;elbow?:V3;view?:Exercise["view"];steps?:Exercise["steps"];pivot?:V3;main?:Muscle[];help?:Muscle[];tip?:number};
 export function supported(name:Name,o:SupOpt={}):Exercise {
- const flatBench=!!o.flat,tool=o.tool??"dumbbells",bar=tool==="barbell",grip=o.grip??(bar?"over":"neutral"),neutral=grip==="neutral",c=flatBench?90:55,w=o.w??(grip==="under"?.25:flatBench||bar?.34:.29),one=!!o.one;
+ const flatBench=!!o.flat,tool=o.tool??"dumbbells",bar=tool==="barbell",grip=o.grip??(bar?"over":"neutral"),neutral=grip==="neutral",tip=o.tip??0,c=flatBench?90+tip:55,w=o.w??(grip==="under"?.25:flatBench||bar?.34:.29),one=!!o.one;
  const palm:V3=neutral?[-1,0,0]:grip==="under"?[0,1,.4]:[0,-1,-.4],elbow:V3=o.elbow??(neutral||grip==="under"?[.25,-.4,-1]:[.6,-.4,-1]),el=tool==="handle"||tool==="rope"?72:c;
- const hand=(top:boolean):Arm=>o.shrug?{shoulder:[56,7,0],elbow:8,grip:90}:byChest(top?o.end??[w,flatBench?.07:-.04,flatBench?.235:.21]:far(w,el,6),palm,elbow,neutral?level(c):"x");
- const pose=(top:boolean):Pose=>({pelvis:[0,flatBench?.86:.64,0],lean:c,neck:[-5,-5],reach:one?{l:top?-12:6,r:4}:o.shrug==="up"?2:top?-12:6,...o.shrug==="up"?{shrug:top?16:-4}:{},
+ const hand=(top:boolean):Arm=>o.shrug?{shoulder:[c+1,7,0],elbow:8,grip:90}:byChest(top?o.end??[w,flatBench?.07:-.04,flatBench?.235:.21]:far(w,el,6),palm,elbow,neutral?level(c):"x");
+ const pose=(top:boolean):Pose=>({pelvis:[0,flatBench?.86+tip*.004:.64,0],lean:c,neck:[-5,-5],reach:one?{l:top?-12:6,r:4}:o.shrug==="up"?2:top?-12:6,...o.shrug==="up"?{shrug:top?16:-4}:{},
  legs:flatBench?{hip:[0,4,0],knee:5,ankle:30}:foot(.24,8,-.745,{tip:43}),arms:one?{l:hand(top),r:{hand:[.165,.44,.245],palm:[-1,0,0],bar:[0,1,.75],elbow:[1,-.3,-1]}}:hand(top)});
- const props:Prop[]=flatBench?[{type:"pad",size:[.28,.07,1.42],pos:[0,.72,-.16]},rod([0,0,-.69],[0,.7,-.69]),rod([0,0,.14],[0,.7,.14])]:[{type:"pad",size:[.275,.085,.59],pos:[0,.67,.29],tilt:-35},rod([0,0,.12],[0,.56,.12])];
+ const props:Prop[]=tip?[{type:"pad",size:[.28,.07,1.42],pos:[0,.826,-.191],tilt:tip},rod([0,0,-.69],[0,.95,-.69]),rod([0,0,.14],[0,.72,.14])]:flatBench?[{type:"pad",size:[.28,.07,1.42],pos:[0,.72,-.16]},rod([0,0,-.69],[0,.7,-.69]),rod([0,0,.14],[0,.7,.14])]:[{type:"pad",size:[.275,.085,.59],pos:[0,.67,.29],tilt:-35},rod([0,0,.12],[0,.56,.12])];
  if(tool==="lever"){const p=o.pivot??[.32,.08,-.63];props.push({type:"lever",pivot:p,to:"hands"});for(const x of [-p[0],p[0]])props.push(rod([x,0,p[2]],[x,p[1],p[2]]));}
  else if(tool==="handle"||tool==="rope")props.push({type:"cable",grip:tool,from:[tool==="rope"?0:w,.32,1.5]});
  else props.push(bar?{type:"barbell",plates:"small"}:{type:"dumbbells",side:one?"l":undefined});

@@ -40,7 +40,7 @@ function hug(one=false):Exercise{
   return hold(one?"one-knee-to-chest":"knees-to-chest",one?"One knee to chest":"Hug knees to chest",one?"Genou à la poitrine":"Genoux à la poitrine",
     ["glutes","lower-back"],supine(0,{legs:one?{l:folded,r:foot(.14,0,.7)}:folded,arms:one?{l:grip,r:other}:grip}),
     "Lie with your neck relaxed.|"+(one?"Hold one shin and bring the thigh toward your ribs. Repeat on the other side.":"Gather both knees gently toward your ribs."),
-    "Sur le dos, relâche la nuque.|"+(one?"Tiens un tibia et ramène la cuisse vers les côtes. Alterne.":"Ramène doucement les deux genoux vers la poitrine."),one?["Lying glute"]:["Lower back curl"]);
+    "Sur le dos, relâche la nuque.|"+(one?"Tiens un tibia et ramène la cuisse vers les côtes. Alterne.":"Ramène doucement les deux genoux vers la poitrine."),one?["Lying glute"]:[]);
 }
 const flow:Partial<Exercise>={tempo:"flow",seconds:6};
 function legSwing(id:string,en:string,fr:string,angle:number,spread:number,main:Muscle[]):Exercise{

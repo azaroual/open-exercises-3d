@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1128<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
+**<!--n-->1168<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
 
 [Read in English](README.md)
 
@@ -38,13 +38,13 @@ Pour tout piloter soi-même (pause, ralenti, angle, muscle), voir l'exemple de c
 | Zone | Exercices |
 |---|---|
 | Bras | 194 |
-| Dos | 168 |
+| Dos | 190 |
 | Épaules | 161 |
 | Jambes | 132 |
 | Pectoraux | 120 |
 | Abdos et gainage | 93 |
-| Étirements | 58 |
-| Corps entier | 53 |
+| Étirements | 75 |
+| Corps entier | 54 |
 | Cardio | 32 |
 | Avant-bras | 28 |
 | Mollets | 28 |

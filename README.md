@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1128<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
+**<!--n-->1168<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
 
 [Lire en français](README.fr.md)
 
@@ -60,13 +60,13 @@ It needs a browser with WebGL 2 and JavaScript modules.
 | Area | Exercises |
 |---|---|
 | Arms | 194 |
-| Back | 168 |
+| Back | 190 |
 | Shoulders | 161 |
 | Legs | 132 |
 | Chest | 120 |
 | Abs and core | 93 |
-| Stretches | 58 |
-| Full body | 53 |
+| Stretches | 75 |
+| Full body | 54 |
 | Cardio | 32 |
 | Forearms | 28 |
 | Calves | 28 |

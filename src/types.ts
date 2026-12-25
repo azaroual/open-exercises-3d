@@ -29,15 +29,16 @@ export type Pose = {
   spine?: [number, number];      // extra flexion (+) / arch (-): lumbar, thoracic
   twist?: number; side?: number; // trunk rotation to its left, lateral bend to its left
   neck?: [number, number];       // extra flexion: neck, head (default: keeps looking ahead)
+  tilt?: number;                 // head bent sideways, to its left
   shrug?: Sides<number>; reach?: Sides<number>; // shoulder blades: up (+), forwards (+) / squeezed back (-)
   legs: Sides<Leg>; arms: Sides<Arm | Drag>;
 };
 
 export type Prop =
-  | { type: "barbell"; at?: "hands" | "back" | "front" | "hips" | V3; plates?: "big" | "small" | "none"; ez?: boolean; length?: number }
+  | { type: "barbell"; at?: "hands" | "back" | "front" | "hips" | V3; plates?: "big" | "small" | "none"; ez?: boolean; length?: number; side?: "l" | "r"; camber?: number } // side = held in one hand; camber = how far the middle drops (m)
   | { type: "dumbbells"; side?: "l" | "r" }                          // one in each hand (or one side)
   | { type: "dumbbell"; hold: "goblet" | "between" }                 // one dumbbell held with both hands: against the chest / hanging from the hands
-  | { type: "kettlebell"; side?: "l" | "r" | "both"; hold?: "hang" | "rack" }  // one per side, or a single one held with both hands
+  | { type: "kettlebell"; side?: "l" | "r" | "both"; hold?: "hang" | "rack"; towel?: number }  // one per side, or a single one held with both hands
   | { type: "plate" } | { type: "medball"; r?: number } | { type: "trapbar" } | { type: "ropes"; to: V3 } | { type: "wheel" } | { type: "stick"; length?: number }
   | { type: "cable"; from: V3; grip: "bar" | "rope" | "handle" | "ankle" | "v"; side?: "l" | "r"; width?: number } // from = pulley, x mirrored for handles
   | { type: "band"; from: V3 | "feet"; side?: "l" | "r"; to?: "hands" | "ankles" }
@@ -45,9 +46,9 @@ export type Prop =
   | { type: "pullup"; y: number; z?: number } | { type: "dipbars"; x: number; y: number; z?: number } | { type: "rings" }
   | { type: "box"; size: V3; pos: V3; turn?: number; soft?: boolean } | { type: "mat"; turn?: number; z?: number } | { type: "ball"; r?: number; pos: V3; follow?: "feet" } | { type: "roller"; pos: V3; along?: "x" | "z" }
   | { type: "pad"; size: V3; pos: V3; on?: string; tilt?: number }   // cushion; `on` = bone name: pos is then given on the resting body
-  | { type: "rod"; from: V3 | string; to: V3 | string; r?: number; band?: boolean }  // metal tube; string = "handL", "handR", "hands", "footL", "footR", "feet" or a bone name
-  | { type: "lever"; pivot: V3; to: "hands" | "feet"; r?: number }   // machine arm from a fixed pivot (x mirrored) to each hand / foot
-  | { type: "smith" };                                               // guide rails for a barbell held in the hands / on the back
+  | { type: "rod"; from: V3 | string; to: V3 | string; r?: number; band?: boolean; cloth?: boolean }  // metal tube; string = "handL", "handR", "hands", "footL", "footR", "feet" or a bone name
+  | { type: "lever"; pivot: V3; to: "hands" | "feet"; r?: number; side?: "l" | "r" }   // machine arm from a fixed pivot (x mirrored) to each hand / foot
+  | { type: "smith"; side?: "l" | "r" };                                               // guide rails for a barbell held in the hands / on the back
 
 export type Muscle = "chest" | "front-delts" | "side-delts" | "rear-delts" | "biceps" | "triceps" | "forearms" | "abs" | "obliques" | "traps" | "upper-back" | "lats" | "lower-back" | "glutes" | "quads" | "adductors" | "hamstrings" | "calves" | "shins" | "abductors";
 export type Area = "chest" | "back" | "shoulders" | "arms" | "forearms" | "legs" | "glutes" | "calves" | "core" | "cardio" | "stretch" | "full-body" | "neck" | "warmup-upper" | "warmup-lower";

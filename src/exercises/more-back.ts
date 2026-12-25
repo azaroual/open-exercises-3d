@@ -1,8 +1,8 @@
 // More back exercises: other grips, tools and supports, built with the same blocks as back.ts.
 import type { Arm, Exercise, Gear, Leg, Muscle, Pose, Prop, V3 } from "../types.ts";
-import { byChest, flat, foot, hanging, kneeling, seated, standing, supine } from "../postures.ts";
+import { byChest, flat, foot, hanging, kneeling, prone, seated, standing, supine } from "../postures.ts";
 import { extra } from "./extra.ts";
-import { advancedChin, belt, chin, far, film, free, hangFrom, inverted, landmine, type Name, pulldown, rod, row, rowSteps, say, seatedRow, seat, square, supported, sweep, thighPad, title } from "./back-kit.ts";
+import { advancedChin, ballExtension, belt, chin, crossed, ears, far, film, free, hangFrom, inverted, landmine, type Name, pulldown, rod, row, rowSteps, say, seatedRow, seat, square, supported, sweep, thighPad, title } from "./back-kit.ts";
 
 const make=(name:Name,gear:Gear[],main:Muscle[],help:Muscle[],fr:string,en:string,more:Partial<Exercise>):Exercise=>({...title(name),area:"back",gear,main,help,steps:say(fr,en),...more});
 const Y=2.25,bar:Prop={type:"pullup",y:Y};
@@ -16,7 +16,7 @@ const tall=(w=.30):Pose=>hanging(Y,w,w>.38?1.095:1.12),over=(w=.30):Pose=>hangin
 function assisted(name:Name,stand:boolean,grip:"over"|"under"|"neutral"):Exercise {
  const w=grip==="neutral"?.13:grip==="under"?.19:.30,legs:Leg=stand?{hip:[2,2,0],knee:3,ankle:0}:{hip:[4,3,0],knee:92,ankle:45};
  return chin(name,w,{grip,low:grip==="over"?1.13:1.158,more:{legs},gear:["machine","pullup-bar"],view:{az:62},props:[
-  {type:"pad",on:stand?"shinL":"pelvis",size:[stand?.42:.46,.06,.36],pos:stand?[0,-.03,.03]:[0,.42,-.10]},
+  {type:"pad",on:"pelvis",size:[stand?.42:.46,.06,.36],pos:stand?[0,-.025,.068]:[0,.42,-.10]},
   rod([0,0,.86],[0,stand?.52:1.0,.86],.035),rod([0,stand?.50:.98,.86],stand?"feet":"shinL",.018),...stand?[]:[rod([0,.98,.86],"shinR",.018)]],
   first:stand?["Pieds sur la plateforme, corps droit, bras tendus sous la barre.","Stand on the platform with your body straight and arms long under the bar."]:["Genoux sur le coussin, corps droit, bras tendus sous la barre.","Kneel on the pad with your body straight and arms long under the bar."]});
 }
@@ -79,10 +79,60 @@ const bow=(draw:boolean):Pose=>standing({legs:foot(.17,10),twist:draw?52:0,neck:
 /** Side plank, the free arm opens a dumbbell from in front of the chest to the ceiling. */
 const sideFly=(open:boolean):Pose=>({pelvis:[0,.512,0],roll:64.6,legs:{hip:[0,0,0],knee:3},arms:{l:flat(.51,0),r:{shoulder:[84,open?92:-14,0],elbow:12,grip:90}},reach:{l:0,r:open?-8:6}});
 
+/** Kneeling behind the ball, belly on it: the back rounds over the ball, then straightens. */
+const kneelBall=(up:boolean):Pose=>kneeling({pelvis:[0,.505,-.43],lean:up?40:49,spine:up?[-3,-3]:[12,12],neck:up?[-3,-3]:[6,6],legs:{hip:[up?40:49,8,0],knee:90,ankle:62},arms:ears});
+/** Belly on the ball, hands on the floor: straight legs rise to the line of the trunk. */
+const ballLegs=(up:boolean):Pose=>({pelvis:[0,.757,-.02],lean:111,neck:[-8,-8],spine:[0,0],legs:{hip:[up?18:61,5,0],knee:4,ankle:up?45:20},arms:flat(.21,.485)});
+/** Flat bench, hips at the edge, legs held by a strap. */
+const benchBack=(up:boolean):Pose=>({pelvis:[0,.535,0],lean:up?90:124,neck:[0,0],spine:up?[-2,-1]:[3,3],legs:{hip:[up?0:34,4,0],knee:3,ankle:30},arms:crossed});
+/** Seated machine: the pad behind the shoulder blades turns around the hips. */
+const seatBack=(back:boolean):Pose=>seated(.46,{lean:back?-22:26,spine:back?[-2,-2]:[4,4],neck:[0,0],legs:foot(.16,8,.42),arms:crossed});
+const backPad:Prop[]=[{type:"pad",on:"chest",size:[.40,.15,.08],pos:[0,1.31,-.185]},{type:"pad",on:"pelvis",size:[.60,.035,.035],pos:[0,1.30,-.235]},...[-.285,.285].flatMap((x):Prop[]=>[
+ {type:"pad",on:"pelvis",size:[.035,.45,.035],pos:[x,1.115,-.125],tilt:-29},rod([x,.578,0],[x,0,0],.026)]),{type:"pad",size:[.42,.02,.3],pos:[0,.004,.45]}];
+const armsOnBall=(up:boolean):Pose=>{const down:Arm={shoulder:[66,20,0],elbow:8,grip:90,open:true};return {pelvis:[0,.728,.05],lean:64,neck:[-4,-4],legs:foot(.315,7,-.595,{tip:43}),arms:{l:up?{shoulder:[166,14,0],elbow:5,grip:90,open:true}:down,r:down}};};
+const proneWide=(up:boolean):Pose=>prone(.008,{spine:up?[-9,-9]:[0,0],neck:up?[-5,-4]:[-2,-2],legs:{hip:[0,6,0],knee:3,ankle:65},arms:{shoulder:[90,up?94:83,0],elbow:4,grip:180,open:true}});
+const PRONE="À éviter : chercher à monter le plus haut possible.";
+
+/* ---------- Pullovers ---------- */
+const lying=(down:boolean,arms:Pose["arms"]):Pose=>down?supine(.48,{lean:-100,pelvis:[0,.664,.25],legs:foot(.24,10,.63),arms,reach:-4}):supine(.43,{arms,reach:-4});
+const flatBench:Prop={type:"bench",angle:0,pos:[0,0,-.17]},declineBench:Prop={type:"bench",angle:-10,seat:0,height:.48,pos:[0,0,-.15]};
+/** Bent-arm pullover: the elbows keep their angle, the bar goes from the ribs to behind the head. */
+function bentPullover(name:Name,tool:"barbell"|"ez-bar",width:number,down=false):Exercise {
+ return make(name,["bench",tool],["lats","chest"],["triceps"],
+  (down?"Sur un banc décliné, pieds calés":"Allongé sur un banc")+", barre au-dessus des côtes, coudes pliés à angle droit.|Passe la barre au-dessus du visage et descends-la derrière la tête, coudes serrés.|Ramène-la par le même chemin en tirant avec les dorsaux.|À éviter : écarter les coudes ou cambrer.",
+  (down?"On a decline bench, feet braced":"Lie on a bench")+", bar over your ribs, elbows bent square.|Take the bar over your face and lower it behind your head, elbows in.|Bring it back the same way, pulling with your lats.|Avoid: flaring the elbows or arching.",
+  {pose:d=>lying(down,{shoulder:[22+124*d,0,0],elbow:88-6*d,grip:180,bar:"x",width}),up:false,props:[down?declineBench:flatBench,{type:"barbell",plates:"small",ez:tool==="ez-bar"}],view:{az:68}});
+}
+const pressArm=(y:number,z:number,palm:V3,elbow:V3):Arm=>byChest([.23,y,z],palm,elbow);
+const overPress=[pressArm(.10,.215,[0,-1,.1],[.7,-.8,-1]),pressArm(.20,.60,[0,-1,.1],[1,-.8,-.4]),pressArm(.44,.375,[0,-.3,1],[.4,.2,1]),pressArm(.60,-.02,[0,.7,.7],[.3,1,.7])].map(a=>lying(false,a));
+
+/* ---------- Stretches ---------- */
+const stretch=(name:Name,gear:Gear[],main:Muscle[],help:Muscle[],fr:string,en:string,more:Partial<Exercise>):Exercise=>({...make(name,gear,main,help,fr,en,more),area:"stretch",tempo:more.tempo??"hold"});
+const mat:Prop={type:"mat"},palmOn=(x:number,y:number,z:number,palm:V3,elbow:V3):Arm=>({hand:[x,y,z],palm,open:true,elbow});
+const kneePad=(z:number):Prop=>({type:"pad",size:[.5,.024,.62],pos:[0,.012,z]});
+const updog:Pose={pelvis:[0,.155,-.22],lean:52,spine:[-18,-16],neck:[-4,-2],legs:{hip:[-31,5,0],knee:2,ankle:62},arms:flat(.22,.10)};
+const sphinx:Pose={pelvis:[0,.110,-.25],lean:80,spine:[-17,-15],neck:[-4,-3],legs:{hip:[-8,5,0],knee:2,ankle:62},arms:{hand:[.17,.03,.44],palm:[0,-1,0],bar:[1,0,-.1],open:true,wrist:0,elbow:[.15,-.9,.5]}};
+const kneelLat:Pose=kneeling({pelvis:[0,.505,-.32],lean:94,spine:[-4,-4],neck:[4,4],legs:{hip:[94,6,0],knee:90,ankle:62},arms:flat(.15,.775,.43)});
+const hingeLat:Pose={pelvis:[0,.90,-.25],lean:88,spine:[-4,-5],neck:[4,4],legs:foot(.15,6,-.05),arms:{hand:[.22,1.0,.865],bar:"x",palm:[0,-1,0],elbow:[.6,-.6,-.4]}};
+const wallLat:Pose=standing({pelvis:[0,.925,.13],bend:undefined,balance:false,lean:24,spine:[-3,-4],neck:[-4,-4],legs:foot(.12,6,.20),arms:{l:palmOn(.15,1.83,.695,[0,0,1],[.7,-1,0]),r:free()}});
+const sideLat:Pose={pelvis:[0,.178,0],roll:-83,lean:0,neck:[0,0],spine:[-2,-3],legs:{l:{hip:[-4,-4,0],knee:4,ankle:20},r:{hip:[24,-6,0],knee:46,ankle:20}},arms:{l:{shoulder:[166,14,0],elbow:6,grip:120,open:true},r:{shoulder:[172,28,0],elbow:5,grip:180,open:true}}};
+const ballReach:Pose={pelvis:[0,.44,-.38],lean:86,spine:[-3,-4],neck:[4,4],legs:{hip:[115,7,0],knee:119,ankle:62},arms:flat(.12,.715,.627)};
+const ballSide:Pose={pelvis:[-.17,.795,0],roll:68,side:24,lean:0,neck:[0,0],legs:{l:{foot:[-.64,0,-.18],out:-60},r:{foot:[.51,0,.18],out:60}},arms:{l:{shoulder:[70,40,0],elbow:40,open:true},r:{shoulder:[166,14,0],elbow:8,grip:120,open:true}}};
+const hugBall:Pose=kneeling({pelvis:[0,.505,-.49],lean:50,spine:[13,12],neck:[8,8],legs:{hip:[50,9,0],knee:90,ankle:62},arms:palmOn(.25,.31,.22,[-.8,0,-.6],[1,.2,.1])});
+const pyramid:Pose={pelvis:[0,.86,-.30],lean:100,spine:[-2,-2],neck:[4,4],legs:foot(.28,8,-.15),arms:flat(.12,.785,.627)};
+const chairFold:Pose=seated(.43,{lean:66,spine:[17,15],neck:[12,10],legs:foot(.25,14,.42),arms:palmOn(.10,.10,.52,[0,-.4,-1],[1,-.2,0])});
+const spineReach=(fold:boolean):Pose=>seated(.012,{lean:fold?18:0,spine:fold?[20,18]:[0,0],neck:fold?[9,8]:[0,0],reach:6,legs:{hip:[89+(fold?18:0),24,0],knee:2,ankle:-4},arms:{shoulder:[fold?138:88,2,0],elbow:4,grip:180,open:true}});
+const tilt=(tuck:boolean):Pose=>standing({lean:tuck?-14:20,spine:tuck?[10,8]:[-13,-11],bend:tuck?24:12,legs:foot(.14,8),arms:palmOn(.17,1.05,tuck?.03:-.02,[-1,0,-.1],[1,.1,-.5])});
+const latRoll=(d:number):Pose=>({pelvis:[-.04+.10*d,.185,0],roll:68,side:-4,lean:0,neck:[0,0],legs:{l:{hip:[8,-25,0],knee:20,ankle:20},r:{foot:[.42,0,.34],out:40,knee:[.2,1,.8]}},arms:{l:{shoulder:[146,80,0],elbow:12,grip:90,open:true},r:{shoulder:[38,6,0],elbow:58,open:true}}});
+const backRoll:Pose={pelvis:[0,.135,.27],lean:-56,spine:[-12,-24],neck:[-3,-3],legs:foot(.13,4,.66),arms:{shoulder:[160,14,0],elbow:14,grip:120,open:true}};
+
 const PULLED="Pose la poitrine sur le banc incliné, bras tendus, nuque dans l’axe.",PULLEN="Rest your chest on the incline bench, arms long, neck in line.";
 /** Shrug machine without handles: the pads lie under the forearms. */
 const forearmShrug=(up:boolean):Pose=>standing({lean:3,bend:4,legs:foot(.13,8),shrug:up?19:-5,arms:{shoulder:[8,50,0],elbow:88,grip:90,open:true}});
 const forearmPads=(["L","R"] as const).flatMap((s,i):Prop[]=>{const m=i?-1:1;return [{type:"pad",on:"farm"+s,size:[.13,.13,.05],pos:[m*.478,1.166,-.088]},rod([m*.27,.86,-.74],"farm"+s,.022),rod([m*.27,.86,-.74],[m*.27,0,-.74],.026)];});
+
+/** Two crossed pulleys, one rope in each hand. */
+const ropes=(e:Exercise):Exercise=>({...e,props:e.props!.flatMap((p):Prop[]=>p.type==="cable"?[{...p,grip:"rope",side:"l"},{...p,grip:"rope",side:"r",from:[-p.from[0],p.from[1],p.from[2]]}]:[p])});
 
 export const list: Exercise[] = [
   chin(["narrow-pull-up","Traction pronation largeur d’épaules","Shoulder-width pull-up","traction serrée pronation","close-grip pull-up"],.19,{grip:"over"}),
@@ -90,6 +140,7 @@ export const list: Exercise[] = [
   chin(["neutral-shoulder-width-pull-up","Traction prise neutre largeur d’épaules","Neutral-grip pull-up","traction prise marteau","hammer-grip pull-up"],.24,{grip:"neutral",first:["Saisis les poignées parallèles, bras longs et ventre gainé.","Take the parallel handles, arms long and core braced."]}),
   chin(["weighted-chin-up","Traction supination lestée","Weighted chin-up","chin-up lesté"],.15,{grip:"under",props:belt,gear:["pullup-bar","plate"],view:{az:35},first:["Accroche la charge à la ceinture et suspends-toi, paumes vers toi.","Hang the weight from a belt and grip the bar with palms facing you."]}),
   advancedChin(["weighted-one-arm-chin-up","Traction à un bras lestée","Weighted one-arm chin-up"],"one",{gear:["pullup-bar","plate"],props:[bar,...belt],view:{az:35}}),
+  advancedChin(["weighted-one-arm-pull-up","Traction pronation à un bras lestée","Weighted one-arm pull-up"],"one-over",{gear:["pullup-bar","plate"],props:[bar,...belt],view:{az:35}}),
   make(["behind-neck-pull-up","Traction nuque","Behind-the-neck pull-up","traction derrière la nuque","rear pull-up"],["pullup-bar","bodyweight"],["lats"],["upper-back","biceps","rear-delts"],
    "Prise large, bras tendus, tête un peu en avant de la barre.|Tire les coudes vers le bas jusqu’à approcher la barre de la nuque.|Redescends lentement, bras longs.|À éviter : forcer si l’épaule pince, projeter la tête en avant.",
    "Take a wide grip with your head slightly in front of the bar.|Pull the elbows down until the bar comes near the back of your neck.|Lower slowly to long arms.|Avoid: forcing through shoulder pain or jerking the head forward.",{a:behind(false),b:behind(true),props:[bar],view:{az:62}}),
@@ -153,7 +204,7 @@ export const list: Exercise[] = [
   seatedRow(["cable-floor-wide-row","Tirage large assis au sol","Floor-seated wide cable row"],{tool:"bar",base:"floor",from:[0,.55,1.35],first:["Assis au sol, jambes presque tendues, dos droit, barre tenue large.","Sit on the floor with nearly straight legs, back tall, wide grip on the bar."]}),
   {...seatedRow(["cable-seated-alternating-row","Tirage assis alterné","Alternating seated cable row"],{tool:"handle",alt:true})},
   seatedRow(["cable-rotational-row","Tirage assis avec rotation des poignets","Rotating-grip cable row","rowing pronation supination"],{tool:"handle",turn:true,first:["Assis, bras tendus, paumes vers le sol. Tourne-les vers le haut en tirant.","Sit with straight arms, palms down. Turn them up as you pull."]}),
-  seatedRow(["cable-crossed-row","Tirage assis poulies croisées","Crossed-cable seated row"],{tool:"handle",w:.20,wEnd:.27,from:[-.42,.92,1.3],view:{az:140},first:["Tiens la poignée gauche venant de droite et la droite venant de gauche.","Hold the left handle from the right pulley and the right one from the left."]}),
+  ropes(seatedRow(["cable-crossed-row","Tirage assis à la corde, poulies croisées","Crossed-cable rope row"],{tool:"handle",w:.20,wEnd:.27,from:[-.42,.92,1.3],view:{az:105,el:14},first:["Une corde dans chaque main : celle de droite dans la main gauche, et inversement.","Hold one rope in each hand: the right one in your left hand and the left one in your right."]})),
   seatedRow(["cable-standing-row","Rowing debout à la poulie","Standing cable row","tirage debout au triangle"],{tool:"v",base:"stand",first:["Debout, genoux souples, buste un peu penché, bras tendus vers la poulie.","Stand with soft knees, torso slightly forward, arms reaching to the pulley."]}),
   {...seatedRow(["cable-standing-twist-row","Rowing debout avec rotation","Standing cable row with a twist"],{tool:"v",base:"stand",twist:[0,26],first:["Debout, genoux souples, bras tendus vers la poulie.","Stand with soft knees, arms reaching to the pulley."]}),tempo:"alt"},
   seatedRow(["cable-twisting-one-arm-row","Rowing à un bras avec rotation du buste","One-arm cable row with torso rotation","tirage unilatéral en rotation"],{tool:"handle",base:"stand",one:true,twist:[-20,24],first:["Debout, laisse la poulie avancer ton épaule. Bassin de face.","Stand and let the cable draw your shoulder forward. Keep your hips square."]}),
@@ -242,5 +293,87 @@ export const list: Exercise[] = [
   make(["dumbbell-side-plank-rear-fly","Gainage latéral avec oiseau","Side plank with rear fly"],["dumbbell"],["rear-delts","upper-back"],["obliques","abductors"],
    "En gainage latéral sur une main, haltère léger devant la poitrine, bras presque tendu.|Ouvre le bras vers le plafond sans bouger le bassin.|Redescends lentement devant toi, puis change de côté.|À éviter : laisser les hanches descendre.",
    "Hold a side plank on one hand, light dumbbell in front of your chest, arm nearly straight.|Open the arm to the ceiling without moving your hips.|Lower slowly in front of you, then switch sides.|Avoid: letting your hips drop.",{a:sideFly(false),b:sideFly(true),props:[{type:"dumbbells",side:"r"}],view:{az:20}}),
+
+  /* Lower back, ball, bench */
+  ballExtension(["ball-back-extension-hands-behind-head","Extension lombaire sur ballon, mains derrière la tête","Ball back extension, hands behind head"],{arms:ears,first:["Ventre sur le ballon, pieds calés, bouts des doigts près des oreilles.","Belly on the ball, feet braced, fingertips by your ears."]}),
+  ballExtension(["ball-back-extension-arms-extended","Extension lombaire sur ballon, bras tendus devant","Ball back extension, arms overhead"],{arms:{shoulder:[168,14,0],elbow:6,grip:90,open:true},help:["hamstrings","upper-back"],first:["Ventre sur le ballon, pieds calés, bras tendus dans l’axe du corps.","Belly on the ball, feet braced, arms long in line with your body."]}),
+  ballExtension(["ball-twisting-back-extension","Extension lombaire sur ballon avec rotation","Ball back extension with a twist"],{arms:ears,twist:34,help:["obliques","hamstrings"],tempo:"alt",steps:say("Ventre sur le ballon, pieds calés, bouts des doigts près des oreilles.|Relève la poitrine puis tourne doucement un coude vers le plafond.|Reviens au centre, redescends et change de côté.|À éviter : tourner avec élan.","Belly on the ball, feet braced, fingertips by your ears.|Lift your chest, then gently turn one elbow toward the ceiling.|Come back to the middle, lower and switch sides.|Avoid: twisting with momentum.")}),
+  make(["ball-kneeling-back-extension","Extension lombaire sur ballon, à genoux","Kneeling ball back extension"],["ball"],["lower-back"],["glutes","upper-back"],
+   "À genoux derrière le ballon, ventre posé dessus, bouts des doigts près des oreilles.|Pars du dos arrondi autour du ballon et redresse la poitrine.|Redescends lentement vertèbre par vertèbre.|"+PRONE,
+   "Kneel behind the ball with your belly on it, fingertips by your ears.|Start rounded over the ball and lift your chest until your back is straight.|Lower slowly, one segment at a time.|Avoid: straining for extra height.",{a:kneelBall(false),b:kneelBall(true),props:[{type:"ball",r:.27,pos:[0,0,-.075]},{type:"pad",size:[.5,.024,.6],pos:[0,.012,-.66]}],view:{az:74}}),
+  make(["ball-prone-leg-raise","Relevé de jambes sur ballon, à plat ventre","Prone leg raise on a ball","reverse hyper sur ballon"],["ball"],["lower-back","glutes"],["hamstrings"],
+   "Ventre sur le ballon, mains au sol, jambes tendues, pointes de pieds en bas.|Serre les fessiers et monte les jambes jusqu’à l’alignement du dos.|Redescends lentement.|À éviter : cambrer en montant trop haut.",
+   "Belly on the ball, hands on the floor, legs straight with the toes low.|Squeeze your glutes and raise your legs in line with your back.|Lower slowly.|Avoid: arching by lifting too high.",{a:ballLegs(false),b:ballLegs(true),props:[{type:"ball",pos:[0,0,0]}],view:{az:74}}),
+  make(["ball-alternating-arm-raise","Levés de bras alternés sur ballon","Alternating arm raise on a ball"],["ball"],["upper-back","lower-back"],["front-delts","glutes"],
+   "Ventre sur le ballon, pieds calés, bras qui pendent de chaque côté.|Lève un bras tendu jusqu’à côté de l’oreille, pouce vers le haut.|Redescends-le et change de bras.|À éviter : rouler sur le ballon.",
+   "Belly on the ball, feet braced, arms hanging on each side.|Raise one straight arm beside your ear, thumb up.|Lower it and switch arms.|Avoid: rolling on the ball.",{a:armsOnBall(false),b:armsOnBall(true),tempo:"alt",props:[{type:"ball",pos:[0,0,.262]}],view:{az:70}}),
+  make(["prone-back-extension-arms-wide","Extension lombaire au sol, bras écartés","Prone back extension, arms out","lower back curl"],["bodyweight"],["lower-back"],["glutes","upper-back"],
+   "À plat ventre, bras écartés en croix, front près du sol.|Relève la poitrine avec le bas du dos, sans pousser avec les mains.|Redescends en contrôle.|"+PRONE,
+   "Lie face down with your arms out like a cross, forehead near the floor.|Lift your chest with your lower back, without pushing with your hands.|Lower under control.|Avoid: straining for extra height.",{a:proneWide(false),b:proneWide(true),props:[{type:"mat"}],view:{az:62}}),
+  make(["bench-back-extension","Extension lombaire sur banc plat","Flat bench back extension","hyperextension sur banc"],["bodyweight","bench"],["lower-back","glutes"],["hamstrings"],
+   "À plat ventre sur un banc, hanches au bord, jambes tenues par une sangle ou un partenaire.|Descends le buste en pliant aux hanches.|Remonte jusqu’à l’alignement du corps, fessiers serrés.|À éviter : monter plus haut que la ligne du corps.",
+   "Lie face down on a bench, hips at the edge, legs held by a strap or a partner.|Lower your torso by folding at the hips.|Come up until your body is in line, glutes tight.|Avoid: going higher than your body line.",{a:benchBack(false),b:benchBack(true),props:[{type:"bench",pos:[0,0,-.60]},{type:"pad",size:[.34,.03,.09],pos:[0,.585,-.62]},...[-.165,.165].map((x):Prop=>({type:"pad",size:[.012,.17,.09],pos:[x,.50,-.62]}))],view:{az:72}}),
+  make(["machine-back-extension","Extension lombaire à la machine assise","Seated back extension machine","lombaires à la machine"],["machine"],["lower-back"],["glutes"],
+   "Assis au fond du siège, coussin contre les omoplates, bras croisés, pieds calés.|Pousse le coussin vers l’arrière en déroulant le dos.|Reviens lentement vers l’avant.|À éviter : donner un coup de tête en arrière.",
+   "Sit deep in the seat, pad against your shoulder blades, arms crossed, feet braced.|Push the pad back as you straighten your back.|Come forward slowly.|Avoid: throwing your head back.",{a:seatBack(false),b:seatBack(true),props:[{type:"box",size:[.42,.46,.40],pos:[0,0,.02],soft:true},...backPad],view:{az:60}}),
+  supported(["dumbbell-decline-shrug","Shrugs haltères sur banc décliné","Decline dumbbell shrug","haussements banc décliné"],{flat:true,tip:15,shrug:"back",main:["traps","upper-back"],help:["rear-delts"],steps:say("À plat ventre sur un banc décliné, tête plus basse que les hanches, bras qui pendent.|Rapproche les omoplates pour monter les haltères, bras tendus.|Marque un temps, puis relâche lentement.|À éviter : plier les coudes ou décoller la poitrine.","Lie face down on a decline bench, head lower than your hips, arms hanging.|Squeeze your shoulder blades to lift the dumbbells, arms straight.|Pause, then release slowly.|Avoid: bending the elbows or lifting your chest.")}),
+
+  /* Pullovers */
+  bentPullover(["barbell-bent-arm-pullover","Pull-over à la barre, bras fléchis","Bent-arm barbell pullover"],"barbell",.21),
+  bentPullover(["barbell-decline-bent-arm-pullover","Pull-over décliné à la barre, bras fléchis","Decline bent-arm barbell pullover"],"barbell",.21,true),
+  bentPullover(["ez-bar-bent-arm-pullover","Pull-over à la barre EZ, bras fléchis","Bent-arm EZ-bar pullover"],"ez-bar",.13),
+  make(["barbell-pullover-press","Pull-over et développé enchaînés","Barbell pullover to press","pullover and press"],["bench","barbell"],["lats","chest"],["triceps","front-delts"],
+   "Allongé, barre derrière la tête, coudes pliés et serrés.|Ramène la barre au-dessus du visage jusqu’au bas de la poitrine.|Pousse-la vers le plafond, redescends-la, puis repars derrière la tête.|À éviter : passer trop près du visage.",
+   "Lie down with the bar behind your head, elbows bent and tucked.|Bring the bar over your face to your lower chest.|Press it to the ceiling, lower it, then go back behind your head.|Avoid: passing too close to your face.",{props:[flatBench,{type:"barbell",plates:"small"}],view:{az:62},...film(6.5,[0,overPress[3]],[.06,overPress[3]],[.18,overPress[2]],[.30,overPress[0]],[.45,overPress[1]],[.52,overPress[1]],[.67,overPress[0]],[.80,overPress[2]],[.94,overPress[3]],[1,overPress[3]])}),
+  make(["cable-lying-rope-pullover","Pull-over allongé à la corde","Lying rope pullover"],["cable","bench"],["lats"],["triceps","chest"],
+   "Allongé, tête du côté de la poulie basse, corde tenue bras presque tendus derrière la tête.|Tire la corde en arc de cercle jusqu’au-dessus des hanches.|Repars lentement vers l’arrière.|À éviter : plier les coudes ou cambrer.",
+   "Lie with your head toward the low pulley, rope behind your head, arms nearly straight.|Pull the rope in an arc until it is over your hips.|Go back slowly.|Avoid: bending the elbows or arching.",{a:lying(false,{shoulder:[158,0,0],elbow:12,grip:90}),b:lying(false,{shoulder:[42,0,0],elbow:12,grip:90}),props:[flatBench,{type:"cable",from:[0,.55,-1.75],grip:"rope"}],view:{az:72}}),
+
+  /* Stretches */
+  stretch(["upward-facing-dog","Chien tête en haut","Upward-facing dog","yoga"],["bodyweight"],["abs","lower-back"],["chest"],
+   "À plat ventre, mains à côté des côtes, dessus des pieds au sol.|Tends les bras et décolle le bassin et les cuisses.|Ouvre la poitrine, épaules basses, et respire.|À éviter : laisser le bas du dos se casser.",
+   "Lie face down, hands beside your ribs, tops of the feet on the floor.|Straighten your arms and lift your hips and thighs.|Open your chest, shoulders low, and breathe.|Avoid: letting your lower back pinch.",{a:updog,props:[mat],view:{az:68}}),
+  stretch(["sphinx","Posture du sphinx","Sphinx pose","yoga"],["bodyweight"],["lower-back","abs"],["chest"],
+   "À plat ventre, coudes sous les épaules, avant-bras au sol.|Relève doucement la poitrine, bassin au sol.|Éloigne les épaules des oreilles et respire.|À éviter : pousser fort pour monter plus haut.",
+   "Lie face down, elbows under your shoulders, forearms on the floor.|Gently lift your chest, hips on the floor.|Keep your shoulders away from your ears and breathe.|Avoid: pushing hard to go higher.",{a:sphinx,props:[mat],view:{az:68}}),
+  stretch(["kneeling-lat-stretch","Étirement du grand dorsal à genoux, mains sur un banc","Kneeling lat stretch"],["bodyweight","bench"],["lats"],["chest","triceps"],
+   "À genoux devant un banc, mains posées dessus, bras tendus.|Laisse descendre la poitrine entre les bras, hanches au-dessus des genoux.|Respire et relâche les épaules.|À éviter : creuser le bas du dos.",
+   "Kneel in front of a bench with your hands on it, arms straight.|Let your chest sink between your arms, hips over your knees.|Breathe and relax your shoulders.|Avoid: arching your lower back.",{a:kneelLat,props:[{type:"bench",turn:90,pos:[0,0,.81]},kneePad(-.45)],view:{az:72}}),
+  stretch(["hinged-lat-stretch","Étirement du dos et des pectoraux, buste penché","Hinged lat and chest stretch","étirement à la barre basse"],["bodyweight","pullup-bar"],["lats","chest"],["hamstrings"],
+   "Tiens une barre à hauteur de hanches et recule les pieds.|Penche le buste jusqu’à l’horizontale, bras longs.|Laisse la poitrine descendre entre les bras et respire.|À éviter : arrondir le dos.",
+   "Hold a bar at hip height and step back.|Fold until your torso is level, arms long.|Let your chest sink between your arms and breathe.|Avoid: rounding your back.",{a:hingeLat,props:[{type:"pullup",y:1.0,z:.865}],view:{az:72}}),
+  stretch(["wall-lat-stretch","Étirement du grand dorsal au mur, un bras","One-arm wall lat stretch"],["bodyweight"],["lats"],["triceps"],
+   "Face au mur, pose une main haut devant toi, bras tendu.|Avance la poitrine et laisse l’aisselle s’ouvrir.|Respire, puis change de bras.|À éviter : hausser l’épaule.",
+   "Face a wall and place one hand high in front of you, arm straight.|Bring your chest forward and let your armpit open.|Breathe, then switch arms.|Avoid: shrugging.",{a:wallLat,props:[{type:"box",size:[1,2.05,.05],pos:[0,0,.75]}],view:{az:115}}),
+  stretch(["side-lying-lat-stretch","Étirement du grand dorsal allongé sur le côté","Side-lying lat stretch"],["bodyweight"],["lats"],["obliques"],
+   "Allongé sur le côté, genou du dessous plié pour l’équilibre.|Allonge le bras du dessus loin derrière la tête.|Étire du bout des doigts jusqu’à la hanche et respire. Change de côté.|À éviter : basculer sur le dos.",
+   "Lie on your side with the bottom knee bent for balance.|Reach the top arm long past your head.|Lengthen from your fingertips to your hip and breathe. Switch sides.|Avoid: rolling onto your back.",{a:sideLat,props:[{type:"mat",turn:90}],view:{az:15,el:16}}),
+  stretch(["ball-lat-stretch","Étirement du grand dorsal à genoux sur ballon","Kneeling ball lat stretch"],["ball"],["lats"],["chest","lower-back"],
+   "À genoux, mains posées sur le ballon devant toi.|Recule les hanches et laisse le ballon rouler vers l’avant.|Descends la poitrine entre les bras et respire.|À éviter : forcer sur les épaules.",
+   "Kneel with your hands on the ball in front of you.|Sit your hips back and let the ball roll forward.|Sink your chest between your arms and breathe.|Avoid: forcing your shoulders.",{a:ballReach,props:[{type:"ball",pos:[0,0,.75]},kneePad(-.40)],view:{az:72}}),
+  stretch(["ball-side-lat-stretch","Étirement latéral allongé sur ballon","Side-lying ball lat stretch"],["ball"],["lats","obliques"],[],
+   "Couché sur le côté sur le ballon, pieds écartés au sol pour l’équilibre.|Allonge le bras du dessus au-delà de la tête.|Laisse le flanc s’ouvrir autour du ballon et respire. Change de côté.|À éviter : rouler vers l’avant.",
+   "Lie sideways over the ball with your feet split on the floor for balance.|Reach the top arm past your head.|Let your side open around the ball and breathe. Switch sides.|Avoid: rolling forward.",{a:ballSide,props:[{type:"ball",pos:[0,0,0]}],view:{az:15}}),
+  stretch(["ball-hug-stretch","Dos rond enroulé sur ballon","Ball hug stretch"],["ball"],["lower-back","upper-back"],["lats"],
+   "À genoux, ventre et poitrine posés sur le ballon.|Entoure le ballon avec les bras et laisse la tête se relâcher.|Respire dans le dos et arrondis-le doucement.|À éviter : retenir ta respiration.",
+   "Kneel with your belly and chest resting on the ball.|Wrap your arms around it and let your head relax.|Breathe into your back and let it round.|Avoid: holding your breath.",{a:hugBall,props:[{type:"ball",r:.30,pos:[0,0,0]},kneePad(-.62)],view:{az:60}}),
+  stretch(["ball-pyramid-stretch","Étirement du dos en pyramide sur ballon","Standing ball pyramid stretch"],["ball"],["lower-back","lats"],["hamstrings"],
+   "Debout, pieds larges, mains sur le ballon devant toi.|Recule les hanches et fais rouler le ballon vers l’avant, dos long.|Laisse le buste descendre et respire.|À éviter : verrouiller les genoux.",
+   "Stand with your feet wide and your hands on the ball in front of you.|Push your hips back and roll the ball forward, back long.|Let your torso sink and breathe.|Avoid: locking your knees.",{a:pyramid,props:[{type:"ball",pos:[0,0,.82]}],view:{az:62}}),
+  stretch(["seated-lower-back-stretch","Étirement du bas du dos assis","Seated lower back stretch","flexion avant sur chaise"],["bodyweight","bench"],["lower-back","lats"],["glutes"],
+   "Assis au bord d’un siège, pieds écartés à plat.|Penche-toi entre les cuisses et laisse le dos s’arrondir.|Laisse pendre la tête et les bras, respire.|À éviter : te relever d’un coup.",
+   "Sit on the edge of a seat with your feet wide and flat.|Fold between your thighs and let your back round.|Let your head and arms hang, and breathe.|Avoid: coming up quickly.",{a:chairFold,props:[{type:"box",size:[.5,.43,.48],pos:[0,0,-.04],soft:true}],view:{az:62}}),
+  stretch(["spine-stretch-forward","Étirement de la colonne vers l’avant","Spine stretch forward","pilates"],["bodyweight"],["lower-back","hamstrings"],["upper-back"],
+   "Assis au sol bien droit, jambes tendues écartées, bras devant toi.|Enroule le dos vers l’avant, tête d’abord, en allongeant les bras.|Déroule vertèbre par vertèbre pour revenir.|À éviter : t’effondrer sur les hanches.",
+   "Sit tall on the floor, straight legs apart, arms in front.|Round forward from your head down, reaching your arms long.|Roll back up one segment at a time.|Avoid: collapsing into your hips.",{tempo:"flow",seconds:6,a:spineReach(false),b:spineReach(true),props:[mat],view:{az:62}}),
+  stretch(["standing-pelvic-tilt","Bascule du bassin debout","Standing pelvic tilt"],["bodyweight"],["lower-back"],["abs","glutes"],
+   "Debout, genoux souples, mains sur les hanches.|Bascule le bassin vers l’avant en creusant légèrement le dos.|Rentre ensuite le bassin en serrant le ventre et les fessiers.|À éviter : bouger les épaules.",
+   "Stand with soft knees and your hands on your hips.|Tip your pelvis forward with a slight arch in your back.|Then tuck it under, squeezing your abs and glutes.|Avoid: moving your shoulders.",{tempo:"flow",seconds:4,a:tilt(false),b:tilt(true),view:{az:78}}),
+  stretch(["roller-lats","Automassage du grand dorsal au rouleau","Foam rolling: lats"],["roller"],["lats"],[],
+   "Couché sur le côté, rouleau sous l’aisselle, bras du dessous allongé.|Roule lentement de l’aisselle au milieu des côtes.|Dose l’appui avec le pied du dessus. Change de côté.|À éviter : appuyer sur le bas des côtes.",
+   "Lie on your side, roller under your armpit, bottom arm long.|Roll slowly from your armpit to mid-ribs.|Use the top foot to control the pressure. Switch sides.|Avoid: pressing on your lower ribs.",{tempo:"flow",seconds:4.4,pose:latRoll,props:[{type:"roller",pos:[.36,0,0],along:"z"}],view:{az:20,el:14}}),
+  stretch(["roller-back-stretch","Ouverture du dos sur rouleau","Foam roller back stretch"],["roller"],["upper-back","lower-back"],["chest"],
+   "Allongé, rouleau en travers sous les omoplates, fesses au sol.|Allonge les bras derrière la tête et laisse le dos s’ouvrir autour du rouleau.|Respire lentement, côtes relâchées.|À éviter : placer le rouleau sous les lombaires.",
+   "Lie with the roller across your back under the shoulder blades, hips on the floor.|Reach your arms past your head and let your back open around the roller.|Breathe slowly with relaxed ribs.|Avoid: placing the roller under your lower back.",{a:backRoll,props:[{type:"roller",pos:[0,0,-.135]},mat],view:{az:72}}),
 ];
 export type { Arm, V3 };
