@@ -1705,7 +1705,7 @@ list.push(
     () => runner,
     "Place un pied loin derrière.|Avance le bassin, buste allongé.|Reviens et inverse.",
     "Step one foot far back.|Ease hips forward with a long spine.|Return and switch.",
-    hold,
+    { ...hold, also: ["runners stretch"] },
   ),
   move(
     "seated-straddle-flow",

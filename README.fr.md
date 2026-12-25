@@ -2,7 +2,7 @@
 
 **<!--n-->1500<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
 
-[Read in English](README.md)
+**[Essayer la démo en ligne](https://azaroual.github.io/open-exercises-3d/)** · [Read in English](README.md)
 
 ![Un squat vu de tous les côtés, avec à droite une traction, un vis-à-vis aux poulies, une presse à cuisses et un développé épaules en mouvement](docs/demo.gif)
 

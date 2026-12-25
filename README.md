@@ -2,7 +2,7 @@
 
 **<!--n-->1500<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
 
-[Lire en français](README.fr.md)
+**[Try the live demo](https://azaroual.github.io/open-exercises-3d/)** · [Lire en français](README.fr.md)
 
 ![A squat seen from all around, next to a pull-up, a cable crossover, a leg press and a shoulder press, all moving](docs/demo.gif)
 

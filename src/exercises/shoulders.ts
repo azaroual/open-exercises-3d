@@ -5,7 +5,7 @@ import { antiGravity, comboRaise, cuban, drive, ironCross, neckHold, overhead, p
 export const shoulders: Exercise[] = [
   overhead("barbell-military-press", "Standing military press", "Développé militaire debout", "Barbell shoulder press", "Overhead press", "OHP"),
   overhead("barbell-seated-press", "Seated barbell military press", "Développé militaire assis à la barre"),
-  overhead("smith-shoulder-press", "Smith machine overhead press", "Développé épaules guidé"),
+  { ...overhead("smith-shoulder-press", "Smith machine overhead press", "Développé épaules guidé"), also: ["smith shoulder press"] },
   overhead("machine-shoulder-press", "Shoulder press (machine)", "Développé épaules à la machine", "Leverage shoulder press", "Machine military press"),
   overhead("dumbbell-standing-press", "Standing dumbbell press", "Développé debout avec haltères"),
   overhead("dumbbell-alternating-press", "Standing alternating dumbbell press", "Développé alterné debout avec haltères"),
