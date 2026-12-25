@@ -4,9 +4,9 @@
 
 [Read in English](README.md)
 
-![Quelques exercices](docs/preview.webp)
+![Un squat vu de tous les côtés, avec à droite une traction, un vis-à-vis aux poulies, une presse à cuisses et un développé épaules en mouvement](docs/demo.gif)
 
-- Un seul moteur et un seul mannequin pour tous les exercices : même style partout, ni vidéo ni GIF.
+- Un seul moteur et un seul mannequin pour tous les exercices : même style partout, dessiné en direct (le GIF ci-dessus n'est qu'un aperçu).
 - On tourne, on zoome, on met en pause, on ralentit, on avance dans le mouvement, on isole un muscle.
 - Noms et consignes en **français et en anglais**, muscles, matériel et une image par exercice.
 - Tout est fait ici : le corps est calculé par du code, les mouvements sont de petits objets texte. Aucun scan, aucune capture de mouvement, aucun texte, image ou animation repris d'une autre base d'exercices.
@@ -53,6 +53,8 @@ Pour tout piloter soi-même (pause, ralenti, angle, muscle), voir l'exemple de c
 | Échauffement, bas du corps | 18 |
 | Cou | 3 |
 <!--/table-->
+
+![Quelques exercices](docs/preview.webp)
 
 **En cours de construction** : des exercices sont encore ajoutés. Pas couvert : natation, chaînes, la plupart des épreuves « strongman ». Chaque mouvement passe des contrôles automatiques (portée, sol, matériel, équilibre, poignets, avant-bras). Une relecture à l'œil suit, pas encore finie pour les plus récents, et aucun kinésithérapeute ne les a validés : **la bibliothèque montre comment se fait un mouvement, ce n'est pas un avis médical ni un coaching.** Si un exercice semble faux, ouvre un ticket avec son identifiant.
 

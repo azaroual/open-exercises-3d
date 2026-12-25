@@ -4,9 +4,9 @@
 
 [Lire en français](README.fr.md)
 
-![A few exercises](docs/preview.webp)
+![A squat seen from all around, next to a pull-up, a cable crossover, a leg press and a shoulder press, all moving](docs/demo.gif)
 
-- One engine and one mannequin for every exercise: same look everywhere, no video, no GIF.
+- One engine and one mannequin for every exercise: same look everywhere, drawn live (the GIF above is only a preview).
 - Turn it, zoom, pause, slow it down, scrub through the movement, highlight one muscle.
 - Names and cues in **English and French**, muscles, equipment and a thumbnail for every exercise.
 - Everything is made here: the body is computed from code, the movements are small text objects. No scan, no motion capture, no text, picture or animation taken from another exercise database.
@@ -75,6 +75,8 @@ It needs a browser with WebGL 2 and JavaScript modules.
 | Warm-up, lower body | 18 |
 | Neck | 3 |
 <!--/table-->
+
+![A few exercises](docs/preview.webp)
 
 **Work in progress**: exercises are still being added. Not covered: swimming, chains, most strongman events. Every movement goes through automatic checks (reach, floor, equipment, balance, wrists, forearms). They are then reviewed by eye, which is not finished for the newest ones, and never by a physiotherapist: **this shows how a movement goes, it is not medical or coaching advice.** If one looks wrong, open an issue with its id.
 

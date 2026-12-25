@@ -6,6 +6,7 @@
     "body": "deno run -A tools/build-body.ts && deno run -A tools/build-parts.ts",
     "check": "deno run -A tools/check.ts",
     "sheet": "deno run -A tools/sheet.ts",
+    "gif": "deno run -A tools/gif.ts",
     "build": "deno run -A tools/build.ts && deno run -A tools/readme.ts"
   }
 }
