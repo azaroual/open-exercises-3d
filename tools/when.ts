@@ -1,0 +1,4 @@
+// When does a limb miss its target?  →  deno run -A tools/when.ts id
+import { byId } from "../src/catalog.ts"; import { readHead, Rig } from "../src/body.ts"; import { poseAt } from "../src/timing.ts"; import { loadOf } from "../src/props.ts";
+const buf = Deno.readFileSync(new URL("../assets/body.bin", import.meta.url)).buffer as ArrayBuffer, rig = new Rig(readHead(buf).head);
+for (const id of Deno.args) { const e = byId(id)!; console.log("#", id); for (let i = 0; i < 25; i++) { const t = i / 25; rig.solve(poseAt(e, t).pose, loadOf(e)); const p = (v: any) => `${v.x.toFixed(2)},${v.y.toFixed(2)},${v.z.toFixed(2)}`; console.log(t.toFixed(2), "miss", ...rig.hands.map(h => (h.miss * 100).toFixed(1)), "|", ...rig.feet.map(h => (h.miss * 100).toFixed(1)), "elbow", Math.round(rig.angles.elbowL), Math.round(rig.angles.elbowR), "shoulder", p(rig.st.uarmL?.p ?? {}), p(rig.st.uarmR?.p ?? {}), "hand", p(rig.hands[0].grip), p(rig.hands[1].grip)); } }

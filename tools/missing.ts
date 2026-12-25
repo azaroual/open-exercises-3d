@@ -1,0 +1,5 @@
+// Entries of the checklist that no exercise covers by name (id, en, fr, also).  →  deno run -A tools/missing.ts [area…]
+import { EXERCISES } from "../src/catalog.ts";
+const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\bpush ?ups?\b|\bpushups?\b/g, "push-up").replace(/\bpull ?ups?\b|\bpullups?\b/g, "pull-up").replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w && !["the", "with", "a", "on", "of", "to", "and", "an", "using", "exercise"].includes(w)).map(w => w.length > 3 ? w.replace(/s$/, "") : w).sort().join(" ");
+const have = new Set(EXERCISES.flatMap(e => [e.id, e.en, e.fr, ...(e.also ?? [])]).map(norm)), list = JSON.parse(Deno.readTextFileSync(new URL("coverage.json", import.meta.url))) as Record<string, string[]>;
+for (const [k, v] of Object.entries(list)) { if (Deno.args.length && !Deno.args.includes(k)) continue; const m = v.map(x => x.split(" | ")[0]).filter(n => !have.has(norm(n))); console.log(`${k}: ${v.length - m.length}/${v.length}` + (Deno.args.length ? "\n  " + m.join("; ") : "")); }

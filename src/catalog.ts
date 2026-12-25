@@ -1,0 +1,23 @@
+// All the exercises.
+import type { Exercise } from "./types.ts";
+import * as models from "./exercises/models.ts";
+import * as chest from "./exercises/chest.ts";
+import * as shoulders from "./exercises/shoulders.ts";
+import * as back from "./exercises/back.ts";
+import * as arms from "./exercises/arms.ts";
+import * as legs from "./exercises/legs.ts";
+import * as calves from "./exercises/calves.ts";
+import * as core from "./exercises/core.ts";
+import * as cardio from "./exercises/cardio.ts";
+import * as stretch from "./exercises/stretch.ts";
+import * as power from "./exercises/power.ts";
+import * as extra from "./exercises/extra.ts";
+import * as moreChest from "./exercises/more-chest.ts";
+import * as moreShoulders from "./exercises/more-shoulders.ts";
+import * as moreBack from "./exercises/more-back.ts";
+import * as moreArms from "./exercises/more-arms.ts";
+import * as moreLegs from "./exercises/more-legs.ts";
+import * as moreCore from "./exercises/more-core.ts";
+import * as warmup from "./exercises/warmup.ts";
+export const EXERCISES: Exercise[] = [models, chest, shoulders, back, arms, legs, calves, core, cardio, stretch, power, extra, moreChest, moreShoulders, moreBack, moreArms, moreLegs, moreCore, warmup].flatMap(m => Object.values(m).flat() as Exercise[]);
+export const byId = (id: string) => EXERCISES.find(e => e.id === id);

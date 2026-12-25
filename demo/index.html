@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>open-exercises-3d</title>
+<style>
+:root{--bg:#0f1012;--card:#191b1e;--ink:#f1f0ec;--dim:#a2a4a9;--on:#ff5a36;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}h1{margin:0;font-size:24px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid #33363b;border-radius:10px;padding:10px 12px;min-height:44px}button[aria-pressed=true]{background:var(--ink);color:#111}
+.find{display:flex;flex-wrap:wrap;gap:8px}.find input{flex:1 0 100%;min-width:0}.find select{flex:1;min-width:0}
+#list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:72vh;overflow:auto}
+#list button{width:100%;height:100%;padding:6px 8px 10px;text-align:left;font-size:14px;line-height:1.25;cursor:pointer}#list button[aria-current=true]{border-color:var(--on)}#list img{width:100%;aspect-ratio:1;display:block}
+.show{position:sticky;top:12px;align-self:start}exercise-3d{display:block;height:min(58vh,540px);border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#2c2f34,#141517 70%)}
+.show h2{margin:14px 0 2px}.show p{margin:0;color:var(--dim)}ol{padding-left:20px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}header{order:-2}.show{order:-1;position:static}#list{max-height:none}}
+</style>
+<main>
+  <header><h1>open-exercises-3d</h1><div><button data-l="en">English</button> <button data-l="fr">Français</button></div></header>
+  <section><div class="find"><input id="q" type="search" aria-label="Search"><select id="area" aria-label="Area"></select><select id="gear" aria-label="Equipment"></select></div><ul id="list"></ul></section>
+  <section class="show"><exercise-3d></exercise-3d><h2 id="name"></h2><p id="mus"></p><ol id="steps"></ol></section>
+</main>
+<script type="module">
+import { EXERCISES } from "../dist/player.js";
+const $ = s => document.querySelector(s), fold = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), T = { en: ["Search 3D exercises", "All areas", "All equipment"], fr: ["Chercher un exercice", "Toutes les zones", "Tout le matériel"] };
+const FR = { chest: "pectoraux", back: "dos", shoulders: "épaules", arms: "bras", forearms: "avant-bras", legs: "jambes", glutes: "fessiers", calves: "mollets", core: "abdos et gainage", cardio: "cardio", stretch: "étirements", "full-body": "corps entier", neck: "cou", "warmup-upper": "échauffement haut du corps", "warmup-lower": "échauffement bas du corps", "front-delts": "épaules (avant)", "side-delts": "épaules (côté)", "rear-delts": "épaules (arrière)", biceps: "biceps", triceps: "triceps", abs: "abdos", obliques: "obliques", traps: "trapèzes", "upper-back": "haut du dos", lats: "grand dorsal", "lower-back": "bas du dos", quads: "quadriceps", adductors: "adducteurs", hamstrings: "ischio-jambiers", shins: "tibias", abductors: "abducteurs", bodyweight: "poids du corps", barbell: "barre", "ez-bar": "barre EZ", dumbbell: "haltères", kettlebell: "kettlebell", cable: "poulie", machine: "machine", smith: "Smith machine", band: "élastique", ball: "ballon", medball: "médecine-ball", bench: "banc", "pullup-bar": "barre de traction", "dip-bars": "barres à dips", box: "caisse", wheel: "roue abdos", rings: "anneaux", roller: "rouleau", plate: "disque", stick: "bâton" };
+const word = k => lang === "fr" ? FR[k] ?? k : k.replace("-", " "), cap = t => t[0].toUpperCase() + t.slice(1);
+let lang = navigator.language.startsWith("fr") ? "fr" : "en", cur = EXERCISES.find(e => e.id === location.hash.slice(1)) ?? EXERCISES[0];
+function list() {
+  const w = fold($("#q").value).split(/\s+/).filter(Boolean), a = $("#area").value, g = $("#gear").value;
+  $("#list").replaceChildren(...EXERCISES.filter(e => (!a || e.area === a) && (!g || e.gear.includes(g)) && w.every(x => fold([e.en, e.fr, ...(e.also ?? [])].join(" ")).includes(x))).map(e => { const li = document.createElement("li"), b = document.createElement("button"), i = new Image(); i.loading = "lazy"; i.alt = ""; i.src = `../dist/thumbs/${e.id}.webp`; b.append(i, e[lang]); b.setAttribute("aria-current", e === cur); b.onclick = () => { cur = e; history.replaceState(0, "", "#" + e.id); show(); document.querySelectorAll("#list button").forEach(x => x.setAttribute("aria-current", x === b)); }; li.append(b); return li; }));
+}
+function show() { $("exercise-3d").setAttribute("exercise", cur.id); $("#name").textContent = cur[lang]; $("#mus").textContent = cap([...cur.main, ...(cur.help ?? [])].map(word).join(", ")); $("#steps").replaceChildren(...cur.steps[lang].map(t => Object.assign(document.createElement("li"), { textContent: t }))); }
+function words() { document.documentElement.lang = lang; $("#q").placeholder = `${T[lang][0]} (${EXERCISES.length})`; const v = $("#area").value; $("#area").replaceChildren(new Option(T[lang][1], ""), ...[...new Set(EXERCISES.map(e => e.area))].map(a => new Option(cap(word(a)), a))); $("#area").value = v; const g = $("#gear").value; $("#gear").replaceChildren(new Option(T[lang][2], ""), ...[...new Set(EXERCISES.flatMap(e => e.gear))].map(k => new Option(cap(word(k)), k))); $("#gear").value = g; document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang)); }
+document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; words(); list(); show(); }); $("#q").oninput = $("#area").onchange = $("#gear").onchange = list; words(); list(); show();
+</script>
+</html>

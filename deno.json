@@ -1,0 +1,11 @@
+{
+  "imports": { "three": "npm:three@0.188.0" },
+  "compilerOptions": { "lib": ["deno.window", "dom", "dom.iterable"], "strict": false },
+  "lock": false,
+  "tasks": {
+    "body": "deno run -A tools/build-body.ts && deno run -A tools/build-parts.ts",
+    "check": "deno run -A tools/check.ts",
+    "sheet": "deno run -A tools/sheet.ts",
+    "build": "deno run -A tools/build.ts && deno run -A tools/readme.ts"
+  }
+}
