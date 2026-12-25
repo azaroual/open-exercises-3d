@@ -14,7 +14,7 @@ const inside = (s: Solid, p: THREE.Vector3) => { if ("r" in s) return s.r - p.di
 export function check(e: Exercise): string[] {
   const out = new Map<string, number>(), bad = (k: string, v: number) => out.set(k, Math.max(out.get(k) ?? 0, v)), txt: string[] = [];
   if (!/^[a-z0-9-]+$/.test(e.id)) txt.push("id: lowercase words joined with -"); for (const l of ["fr", "en"] as const) { if (!e[l]) txt.push("missing name " + l); const s = e.steps?.[l] ?? []; if (s.length < 3 || s.length > 4) txt.push(`steps.${l}: 3 or 4 lines`); if (s.some(x => x.length > 135)) txt.push(`steps.${l}: a line is longer than 135 characters`); }
-  for (const m of [...e.main, ...(e.help ?? [])]) if (!MUSCLES.includes(m)) txt.push("unknown muscle " + m); if (!e.main.length) txt.push("no main muscle"); if (e.help?.some(m => e.main.includes(m))) txt.push("a muscle is both main and help"); if (!e.a && !e.pose) return [...txt, "no pose"];
+  for (const m of [...e.main, ...(e.help ?? [])]) if (!MUSCLES.includes(m)) txt.push("unknown muscle " + m); if (!e.main.length) txt.push("no main muscle"); if ([...(e.also ?? [])].some(a => typeof a !== "string" || !a.trim())) txt.push("empty name in also"); if (e.help?.some(m => e.main.includes(m))) txt.push("a muscle is both main and help"); if (!e.a && !e.pose) return [...txt, "no pose"];
   const solids = (e.props ?? []).flatMap(p => make(p).solids ?? []), free = (e.props ?? []).every(p => !["bench", "box", "ball", "pad", "pullup", "dipbars", "rings"].includes(p.type)), bar = (e.props ?? []).find(p => p.type === "barbell" && !p.side || p.type === "cable" && p.grip === "bar" && !p.side || p.type === "stick" || p.type === "smith" && !p.side) as { type: string; at?: unknown } | undefined, S = e.tempo === "hold" ? 1 : 16; let w0 = 0, hq: THREE.Quaternion[] | null = null, f0: THREE.Vector3[] | null = null, prev: THREE.Vector3[] | null = null;
   for (let i = 0; i < S; i++) {
     let pose; try { pose = poseAt(e, i / S).pose; rig.solve(pose, loadOf(e)); } catch (x) { return [...txt, "cannot be solved: " + (x as Error).message]; }
@@ -40,7 +40,7 @@ export function check(e: Exercise): string[] {
   return [...txt, ...[...out].map(([k, v]) => `${k}: ${v.toFixed(1)}`)];
 }
 if (import.meta.main) {
-  const want = Deno.args.filter(a => !a.startsWith("--")), list = EXERCISES.filter(e => !want.length || want.some(w => e.id === w || w.endsWith("*") && e.id.startsWith(w.slice(0, -1)))); let n = 0; const seen = new Set<string>(), names = new Set<string>();
-  for (const e of list) { const l = check(e); if (seen.has(e.id)) l.push("id used twice"); seen.add(e.id); if (names.has(e.fr.toLowerCase())) l.push("French name used twice"); names.add(e.fr.toLowerCase()); if (l.length) { n++; console.log(`✗ ${e.id}\n   ${l.join("\n   ")}`); } }
+  const want = Deno.args.filter(a => !a.startsWith("--")), list = EXERCISES.filter(e => !want.length || want.some(w => e.id === w || w.endsWith("*") && e.id.startsWith(w.slice(0, -1)))); let n = 0; const seen = new Set<string>(), names = new Set<string>(), key = (t: string) => t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, " ").trim(), owner = new Map(EXERCISES.flatMap(e => [e.en, e.fr].map(t => [key(t), e.id] as const)));
+  for (const e of list) { const l = check(e); for (const a of e.also ?? []) { const o = a && owner.get(key(a)); if (o && o !== e.id) l.push(`also: "${a}" is the name of ${o}`); } if (seen.has(e.id)) l.push("id used twice"); seen.add(e.id); if (names.has(e.fr.toLowerCase())) l.push("French name used twice"); names.add(e.fr.toLowerCase()); if (l.length) { n++; console.log(`✗ ${e.id}\n   ${l.join("\n   ")}`); } }
   console.log(`${list.length - n} / ${list.length} exercises pass`); if (n) Deno.exit(1);
 }
