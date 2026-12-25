@@ -164,7 +164,7 @@ export const list: Exercise[] = [
   make(["scapular-dip","Dips scapulaires","Scapular dip","scapula dip","shrug aux barres parallèles"],["dip-bars","bodyweight"],["traps"],["lats","triceps"],
    "En appui sur les barres, bras tendus.|Laisse les épaules monter vers les oreilles.|Repousse les barres pour grandir, épaules basses.|À éviter : plier les coudes.",
    "Support yourself on the bars with straight arms.|Let your shoulders rise toward your ears.|Push the bars away to grow tall, shoulders low.|Avoid: bending the elbows.",{a:scapDip(false),b:scapDip(true),props:[{type:"dipbars",x:.28,y:1.04}],view:{az:35}}),
-  make(["front-lever-raise","Front lever dynamique","Front lever raise","front lever","planche avant à la barre"],["pullup-bar","bodyweight"],["lats"],["abs","upper-back","forearms"],
+  make(["front-lever-raise","Front lever dynamique","Front lever raise",,"planche avant à la barre"],["pullup-bar","bodyweight"],["lats"],["abs","upper-back","forearms"],
    "Suspendu bras tendus, corps gainé d’un seul bloc.|Tire la barre vers les hanches, bras tendus, jusqu’à mettre le corps à l’horizontale.|Redescends lentement sans casser l’alignement.|À éviter : plier les coudes ou les hanches.",
    "Hang with straight arms and brace your body as one block.|Pull the bar toward your hips with straight arms until you are horizontal.|Lower slowly, staying in one line.|Avoid: bending the elbows or the hips.",{pose:(d)=>lever(d),tempo:"flow",seconds:6,props:[bar],view:{az:80}}),
   make(["back-lever","Back lever","Back lever","planche arrière à la barre"],["pullup-bar","bodyweight"],["lats","upper-back"],["biceps","glutes","abs"],

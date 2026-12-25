@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1168<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
+**<!--n-->1266<!--/n--> exercices de musculation montrés par un mannequin 3D que l'on tourne au doigt. Les muscles qui travaillent s'allument. Gratuit, licence MIT, marche sans connexion.**
 
 [Read in English](README.md)
 
@@ -10,7 +10,7 @@
 - On tourne, on zoome, on met en pause, on ralentit, on avance dans le mouvement, on isole un muscle.
 - Noms et consignes en **français et en anglais**, muscles, matériel et une image par exercice.
 - Tout est fait ici : le corps est calculé par du code, les mouvements sont de petits objets texte. Aucun scan, aucune capture de mouvement, aucun texte, image ou animation repris d'une autre base d'exercices.
-- Léger : environ <!--mb-->13<!--/mb--> Mo en tout, dont 3 Mo pour le lecteur et le mannequin. Ni serveur, ni compte, ni clé.
+- Léger : environ <!--mb-->14<!--/mb--> Mo en tout, dont 3 Mo pour le lecteur et le mannequin. Ni serveur, ni compte, ni clé.
 
 ## Essayer
 
@@ -39,13 +39,13 @@ Pour tout piloter soi-même (pause, ralenti, angle, muscle), voir l'exemple de c
 |---|---|
 | Bras | 194 |
 | Dos | 190 |
+| Abdos et gainage | 171 |
 | Épaules | 161 |
-| Jambes | 132 |
+| Jambes | 134 |
 | Pectoraux | 120 |
-| Abdos et gainage | 93 |
-| Étirements | 75 |
+| Étirements | 76 |
 | Corps entier | 54 |
-| Cardio | 32 |
+| Cardio | 49 |
 | Avant-bras | 28 |
 | Mollets | 28 |
 | Fessiers | 22 |

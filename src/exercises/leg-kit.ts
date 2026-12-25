@@ -784,7 +784,7 @@ export function hyper(flutter: boolean): Exercise {
     id: flutter ? "prone-flutter-kicks" : "reverse-hyperextension",
     fr: flutter ? "Battements ventraux sur banc" : "Extension inversée sur banc",
     en: flutter ? "Prone flutter kicks" : "Reverse hyperextension",
-    also: flutter ? ["flutter kicks"] : [],
+    also: flutter ? [] : [],
     area: "glutes",
     gear: [flutter ? "bench" : "machine"],
     main: ["glutes", "hamstrings"],

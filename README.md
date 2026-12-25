@@ -1,6 +1,6 @@
 # open-exercises-3d
 
-**<!--n-->1168<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
+**<!--n-->1266<!--/n--> gym exercises shown by a 3D mannequin you can turn with your finger. Working muscles light up. Free, MIT, works offline.**
 
 [Lire en français](README.fr.md)
 
@@ -10,7 +10,7 @@
 - Turn it, zoom, pause, slow it down, scrub through the movement, highlight one muscle.
 - Names and cues in **English and French**, muscles, equipment and a thumbnail for every exercise.
 - Everything is made here: the body is computed from code, the movements are small text objects. No scan, no motion capture, no text, picture or animation taken from another exercise database.
-- Small: about <!--mb-->13<!--/mb--> MB in all, of which about 3 MB for the player and the mannequin. No server, no account, no key.
+- Small: about <!--mb-->14<!--/mb--> MB in all, of which about 3 MB for the player and the mannequin. No server, no account, no key.
 
 ## Try it
 
@@ -61,13 +61,13 @@ It needs a browser with WebGL 2 and JavaScript modules.
 |---|---|
 | Arms | 194 |
 | Back | 190 |
+| Abs and core | 171 |
 | Shoulders | 161 |
-| Legs | 132 |
+| Legs | 134 |
 | Chest | 120 |
-| Abs and core | 93 |
-| Stretches | 75 |
+| Stretches | 76 |
 | Full body | 54 |
-| Cardio | 32 |
+| Cardio | 49 |
 | Forearms | 28 |
 | Calves | 28 |
 | Glutes | 22 |
