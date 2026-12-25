@@ -10,9 +10,9 @@ const smooth = (t: number) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const FACE: Partial<Record<Muscle, number>> = { chest: 15, abs: 10, "front-delts": 35, "side-delts": 80, "rear-delts": 150, biceps: 30, triceps: 140, forearms: 40, obliques: 55, traps: 170, "upper-back": 165, lats: 150, "lower-back": 180, glutes: 155, quads: 30, adductors: 10, hamstrings: 150, calves: 155, shins: 30, abductors: 100 };
 
 export class Stage {
-  r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(24, 1, .1, 40); lights = new THREE.Group(); floor: THREE.Mesh; body: Body; live: Live[] = []; ex?: Exercise; holder = new THREE.Group();
+  r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(24, 1, .1, 40); lights = new THREE.Group(); floor: THREE.Mesh; body: Body; live: Live[] = []; mate?: Body; ex?: Exercise; holder = new THREE.Group();
   az = .62; el = .1; zoom = 1; target = vec(0, .9, 0); h = 2.02; w = 1.62;
-  constructor(public canvas: HTMLCanvasElement, body: ArrayBuffer, parts: ArrayBuffer, opt: { look?: Look; floor?: number; ratio?: number; keep?: boolean } = {}) {
+  constructor(public canvas: HTMLCanvasElement, private data: ArrayBuffer, private more: ArrayBuffer, opt: { look?: Look; floor?: number; ratio?: number; keep?: boolean } = {}) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: !!opt.keep }); r.setPixelRatio(opt.ratio ?? Math.min(devicePixelRatio, 2.5)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping;
     const e = new THREE.Scene(), panel = (c: number, i: number, w: number, h: number, p: [number, number, number]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); e.add(m); };
     e.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.MeshBasicMaterial({ color: 0x24262b, side: THREE.BackSide }))); panel(0xffffff, 5, 6, 6, [0, 9, 2]); panel(0xfff1e4, 3.2, 3, 7, [7, 3, 5]); panel(0xdfe9ff, 2.6, 3, 7, [-7, 3, -4]); panel(0xffffff, 1.2, 8, 3, [0, 1, 9]);
@@ -21,7 +21,7 @@ export class Stage {
     const rim = new THREE.DirectionalLight(0xe4ecff, 1.5); rim.position.set(-2.4, 2.6, -3); const fill = new THREE.DirectionalLight(0xffffff, .95); fill.position.set(-3, 1.2, 2.4); this.lights.add(key, key.target, rim, fill); this.scene.add(this.lights);
     const cv = document.createElement("canvas"); cv.width = cv.height = 256; const x = cv.getContext("2d")!, g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "#fff"); g.addColorStop(.45, "#999"); g.addColorStop(1, "#000"); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(1.35, 72), new THREE.MeshStandardMaterial({ color: opt.floor ?? 0x4a4d54, roughness: .9, alphaMap: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })); this.floor.rotation.x = -Math.PI / 2; this.floor.position.y = -.001; this.floor.receiveShadow = true;
-    this.body = new Body(body, parts, opt.look ?? LOOK); this.scene.add(this.floor, this.body.group, this.holder);
+    this.body = new Body(data, more, opt.look ?? LOOK); this.scene.add(this.floor, this.body.group, this.holder);
   }
   /** Shows an exercise: equipment, colours, framing. */
   load(ex: Exercise) {
@@ -30,13 +30,17 @@ export class Stage {
     const lo = vec(9, 9, 9), hi = vec(-9, -9, -9), add = (p: THREE.Vector3, r: number) => { lo.min(p.clone().subScalar(r)); hi.max(p.clone().addScalar(r)); };
     const box = new THREE.Box3(), near = this.live.filter((_, i) => ["ball", "box", "pad"].includes(ex.props![i].type));
     for (let i = 0; i < 12; i++) { this.solve(i / 12); const R = this.body.rig; add(R.at("head", vec(0, 1.70, 0)), .12); add(R.st.pelvis.p, .16); R.hands.forEach(h => add(h.grip, .08)); R.feet.forEach(f => add(f.p, .09)); ["farmL", "farmR", "shinL", "shinR"].forEach(b => add(R.st[b].p, .06)); near.forEach(l => { l.update(R); box.setFromObject(l.group); lo.min(box.min); hi.max(box.max); }); }
+    if (ex.partner) { // a second, darker mannequin
+      this.mate ??= new Body(this.data, this.more, { ...LOOK, skin: 0x7d8590, main: 0x7d8590, help: 0x7d8590 }); this.mate.paint([], []); const g = this.mate.group, R = this.mate.rig; g.position.set(...ex.partner.at); g.rotation.y = (ex.partner.turn ?? 0) * RAD; g.updateMatrixWorld(true); this.scene.add(g);
+      for (const d of [0, .5, 1]) { R.solve(ex.partner.pose(d, d / 2)); for (const p of [R.at("head", vec(0, 1.70, 0)), R.st.pelvis.p, R.feet[0].p, R.feet[1].p, R.hands[0].grip, R.hands[1].grip]) add(g.localToWorld(p.clone()), .09); }
+    } else if (this.mate) this.scene.remove(this.mate.group);
     for (const l of complete(ex, lo, hi)) { this.live.push(l); this.holder.add(l.group); }
     if (ex.gear.includes("machine")) lo.y = Math.min(lo.y, .02); // show the feet of the machine
     const v = ex.view ?? {}; this.target.set((lo.x + hi.x) / 2, v.y ?? (lo.y + hi.y) / 2, v.z ?? (lo.z + hi.z) / 2); this.h = v.h ?? Math.max(1.15, hi.y - lo.y + .16); this.w = v.w ?? Math.max(1.05, Math.hypot(hi.x - lo.x, hi.z - lo.z) * .93 + .1); this.floor.position.x = this.target.x; this.floor.position.z = this.target.z; this.lights.position.set(this.target.x, 0, this.target.z);
     this.az = (v.az ?? 35) * RAD; this.el = (v.el ?? 7) * RAD; this.zoom = 1;
   }
   solve(t: number) { const s = poseAt(this.ex!, t); this.body.rig.solve(s.pose, loadOf(this.ex!)); return s; }
-  pose(t: number) { const s = this.solve(t); this.body.apply(s.work); const lift = this.ex!.up ?? true ? s.d : 1 - s.d; this.live.forEach(l => l.update(this.body.rig, lift)); return s; }
+  pose(t: number) { const s = this.solve(t); this.body.apply(s.work); const lift = this.ex!.up ?? true ? s.d : 1 - s.d; this.live.forEach(l => l.update(this.body.rig, lift, t)); if (this.mate && this.ex!.partner) { this.mate.rig.solve(this.ex!.partner.pose(s.d, t)); this.mate.apply(0); } return s; }
   size() { const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (w && h) { this.r.setSize(w, h, false); this.cam.aspect = w / h; } }
   render() {
     const f = Math.tan(this.cam.fov * RAD / 2), d = Math.max(this.h / 2 / f, this.w / 2 / f / this.cam.aspect) / this.zoom + .35, T = this.target; this.lights.rotation.y = this.az; this.live.forEach(l => l.fade?.(this.az, this.target));

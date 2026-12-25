@@ -33,5 +33,6 @@ function list() {
 function show() { $("exercise-3d").setAttribute("exercise", cur.id); $("#name").textContent = cur[lang]; $("#mus").textContent = cap([...cur.main, ...(cur.help ?? [])].map(word).join(", ")); $("#steps").replaceChildren(...cur.steps[lang].map(t => Object.assign(document.createElement("li"), { textContent: t }))); }
 function words() { document.documentElement.lang = lang; $("#q").placeholder = `${T[lang][0]} (${EXERCISES.length})`; const v = $("#area").value; $("#area").replaceChildren(new Option(T[lang][1], ""), ...[...new Set(EXERCISES.map(e => e.area))].map(a => new Option(cap(word(a)), a))); $("#area").value = v; const g = $("#gear").value; $("#gear").replaceChildren(new Option(T[lang][2], ""), ...[...new Set(EXERCISES.flatMap(e => e.gear))].map(k => new Option(cap(word(k)), k))); $("#gear").value = g; document.querySelectorAll("[data-l]").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === lang)); }
 document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { lang = b.dataset.l; words(); list(); show(); }); $("#q").oninput = $("#area").onchange = $("#gear").onchange = list; words(); list(); show();
+addEventListener("hashchange", () => { const e = EXERCISES.find(e => e.id === location.hash.slice(1)); if (e && e !== cur) { cur = e; list(); show(); } });
 </script>
 </html>

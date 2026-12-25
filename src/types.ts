@@ -38,7 +38,7 @@ export type Prop =
   | { type: "barbell"; at?: "hands" | "back" | "front" | "hips" | V3; plates?: "big" | "small" | "none"; ez?: boolean; length?: number; side?: "l" | "r"; camber?: number } // side = held in one hand; camber = how far the middle drops (m)
   | { type: "dumbbells"; side?: "l" | "r" }                          // one in each hand (or one side)
   | { type: "dumbbell"; hold: "goblet" | "between" }                 // one dumbbell held with both hands: against the chest / hanging from the hands
-  | { type: "kettlebell"; side?: "l" | "r" | "both"; hold?: "hang" | "rack"; towel?: number }  // one per side, or a single one held with both hands
+  | { type: "kettlebell"; side?: "l" | "r" | "both" | "pass"; hold?: "hang" | "rack"; towel?: number }  // one per side, or a single one held with both hands
   | { type: "plate" } | { type: "medball"; r?: number } | { type: "trapbar" } | { type: "ropes"; to: V3 } | { type: "wheel" } | { type: "stick"; length?: number }
   | { type: "cable"; from: V3; grip: "bar" | "rope" | "handle" | "ankle" | "v"; side?: "l" | "r"; width?: number } // from = pulley, x mirrored for handles
   | { type: "band"; from: V3 | "feet"; side?: "l" | "r"; to?: "hands" | "ankles" }
@@ -48,6 +48,10 @@ export type Prop =
   | { type: "pad"; size: V3; pos: V3; on?: string; tilt?: number }   // cushion; `on` = bone name: pos is then given on the resting body
   | { type: "rod"; from: V3 | string; to: V3 | string; r?: number; band?: boolean; cloth?: boolean }  // metal tube; string = "handL", "handR", "hands", "footL", "footR", "feet" or a bone name
   | { type: "lever"; pivot: V3; to: "hands" | "feet"; r?: number; side?: "l" | "r" }   // machine arm from a fixed pivot (x mirrored) to each hand / foot
+  | { type: "dome"; pos: V3; r?: number; flip?: boolean }           // half ball on the floor, round side up (flip: flat side up); 22 cm high
+  | { type: "tire"; pos: V3; r?: number; hinge?: number }            // truck tyre lying flat; hinge = z of the far edge it turns on, the near edge then follows the hands
+  | { type: "hammer" }                                               // sledgehammer in both hands, the left one nearer to the head
+  | { type: "stairs"; land: V3; rise?: number; run?: number }        // revolving stairs: two steps go by in a cycle; land = where the left foot lands at t = 0
   | { type: "smith"; side?: "l" | "r" };                                               // guide rails for a barbell held in the hands / on the back
 
 export type Muscle = "chest" | "front-delts" | "side-delts" | "rear-delts" | "biceps" | "triceps" | "forearms" | "abs" | "obliques" | "traps" | "upper-back" | "lats" | "lower-back" | "glutes" | "quads" | "adductors" | "hamstrings" | "calves" | "shins" | "abductors";
@@ -59,6 +63,7 @@ export type Exercise = {
   area: Area; gear: Gear[]; main: Muscle[]; help?: Muscle[];
   /** Start and end of the movement (a → b → a), or any function of d (0…1) and t (0…1 over the whole cycle). */
   a?: Pose; b?: Pose; pose?: (d: number, t: number) => Pose;
+  partner?: { pose: (d: number, t: number) => Pose; at: V3; turn?: number }; // a second person: pose in its own frame, then placed at `at` and turned (180 = facing the first one)
   /** slow = 4.4 s controlled rep; fast = explosive; hold = static; flow = continuous back and forth; alt = one side, then the other (b is for the left side, mirrored for the right); cycle = you drive everything from t. */
   tempo?: "slow" | "fast" | "hold" | "flow" | "alt" | "cycle"; seconds?: number;
   /** true when a → b is the effort (curl, press from the chest…); false when a → b is the way down (squat, bench press from the top). Default true. */

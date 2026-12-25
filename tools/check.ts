@@ -15,7 +15,7 @@ export function check(e: Exercise): string[] {
   const out = new Map<string, number>(), bad = (k: string, v: number) => out.set(k, Math.max(out.get(k) ?? 0, v)), txt: string[] = [];
   if (!/^[a-z0-9-]+$/.test(e.id)) txt.push("id: lowercase words joined with -"); for (const l of ["fr", "en"] as const) { if (!e[l]) txt.push("missing name " + l); const s = e.steps?.[l] ?? []; if (s.length < 3 || s.length > 4) txt.push(`steps.${l}: 3 or 4 lines`); if (s.some(x => x.length > 135)) txt.push(`steps.${l}: a line is longer than 135 characters`); }
   for (const m of [...e.main, ...(e.help ?? [])]) if (!MUSCLES.includes(m)) txt.push("unknown muscle " + m); if (!e.main.length) txt.push("no main muscle"); if ([...(e.also ?? [])].some(a => typeof a !== "string" || !a.trim())) txt.push("empty name in also"); if (e.help?.some(m => e.main.includes(m))) txt.push("a muscle is both main and help"); if (!e.a && !e.pose) return [...txt, "no pose"];
-  const solids = (e.props ?? []).flatMap(p => make(p).solids ?? []), free = (e.props ?? []).every(p => !["bench", "box", "ball", "pad", "pullup", "dipbars", "rings"].includes(p.type)), bar = (e.props ?? []).find(p => p.type === "barbell" && !p.side || p.type === "cable" && p.grip === "bar" && !p.side || p.type === "stick" || p.type === "smith" && !p.side) as { type: string; at?: unknown } | undefined, S = e.tempo === "hold" ? 1 : 16; let w0 = 0, hq: THREE.Quaternion[] | null = null, f0: THREE.Vector3[] | null = null, prev: THREE.Vector3[] | null = null;
+  const solids = (e.props ?? []).flatMap(p => make(p).solids ?? []), free = (e.props ?? []).every(p => !["bench", "box", "ball", "pad", "pullup", "dipbars", "rings", "dome", "stairs"].includes(p.type)), bar = (e.props ?? []).find(p => p.type === "barbell" && !p.side || p.type === "cable" && p.grip === "bar" && !p.side || p.type === "stick" || p.type === "smith" && !p.side) as { type: string; at?: unknown } | undefined, S = e.tempo === "hold" ? 1 : 16; let w0 = 0, hq: THREE.Quaternion[] | null = null, f0: THREE.Vector3[] | null = null, prev: THREE.Vector3[] | null = null;
   for (let i = 0; i < S; i++) {
     let pose; try { pose = poseAt(e, i / S).pose; rig.solve(pose, loadOf(e)); } catch (x) { return [...txt, "cannot be solved: " + (x as Error).message]; }
     if (Object.values(rig.st).some(s => !isFinite(s.p.x + s.p.y + s.p.z + s.q.x + s.q.w))) return [...txt, "not a number in the pose: missing or wrong value"];
@@ -37,6 +37,7 @@ export function check(e: Exercise): string[] {
     const joints = [...Object.keys(rig.st)].sort().map(k => rig.st[k].p.clone()); if (prev) { const j = Math.max(...joints.map((p, k) => p.distanceTo(prev![k]))); if (j > (e.tempo === "cycle" || e.tempo === "fast" ? .75 : .42)) bad("jumps between two images (cm)", j * 100); } else f0 = joints; prev = joints;
   }
   if (S > 1 && prev && f0 && Math.max(...prev.map((p, k) => p.distanceTo(f0![k]))) > .6) txt.push("does not loop: the end does not meet the start");
+  if (e.partner) { const P = e.partner; for (const m of check({ ...e, a: undefined, b: undefined, pose: P.pose, partner: undefined, props: [], also: [] })) txt.push("partner: " + m); }
   return [...txt, ...[...out].map(([k, v]) => `${k}: ${v.toFixed(1)}`)];
 }
 if (import.meta.main) {
